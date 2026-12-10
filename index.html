@@ -43,7 +43,7 @@
             </div>
 
             <div class="p-6 sm:p-8 space-y-5">
-                <!-- Pilihan 4 Mode Masuk -->
+                <!-- Pilihan Mode Masuk -->
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilih Mode Masuk</label>
                     <div class="grid grid-cols-2 gap-2">
@@ -52,12 +52,6 @@
                         </button>
                         <button type="button" onclick="selectLoginMode('staff')" id="modeBtn-staff" class="login-mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Akun Karyawan
-                        </button>
-                        <button type="button" onclick="selectLoginMode('demo_admin')" id="modeBtn-demo_admin" class="login-mode-btn py-2 px-3 rounded-xl border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Demo Admin
-                        </button>
-                        <button type="button" onclick="selectLoginMode('demo_staff')" id="modeBtn-demo_staff" class="login-mode-btn py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Demo Karyawan
                         </button>
                     </div>
                 </div>
@@ -1004,20 +998,10 @@ function jsonRes(obj) {
                 userInput.value = '';
                 passInput.value = '';
                 submitLabel.textContent = 'Masuk sebagai Admin';
-            } else if (mode === 'staff') {
+            } else {
                 userInput.value = '';
                 passInput.value = '';
                 submitLabel.textContent = 'Masuk sebagai Karyawan';
-            } else if (mode === 'demo_admin') {
-                const demoAdm = employees.find(e => e.systemRole === 'admin') || DEFAULT_EMPLOYEES[0];
-                userInput.value = demoAdm.username;
-                passInput.value = demoAdm.password;
-                submitLabel.textContent = 'Masuk Demo Admin';
-            } else if (mode === 'demo_staff') {
-                const demoStf = employees.find(e => e.systemRole === 'staff') || DEFAULT_EMPLOYEES[1];
-                userInput.value = demoStf.username;
-                passInput.value = demoStf.password;
-                submitLabel.textContent = 'Masuk Demo Karyawan';
             }
         }
 
@@ -1037,7 +1021,7 @@ function jsonRes(obj) {
                 return;
             }
 
-            const expectedRole = (selectedLoginMode === 'admin' || selectedLoginMode === 'demo_admin') ? 'admin' : 'staff';
+            const expectedRole = selectedLoginMode === 'admin' ? 'admin' : 'staff';
             if (found.systemRole !== expectedRole) {
                 showToast(`Akun ini terdaftar sebagai ${found.systemRole.toUpperCase()}. Pilih mode masuk yang sesuai.`, 'warning');
                 return;

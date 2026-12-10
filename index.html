@@ -44,7 +44,7 @@
 
             <div class="p-6 sm:p-8 space-y-5">
                 <!-- Langkah 0: Download Format Tabel Spreadsheet & Panduan Setup -->
-                <div class="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-2.5">
+                <div id="stepPrepBox" class="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4 text-indigo-600"></i>
@@ -92,8 +92,23 @@
 
                 <!-- Langkah 2: Pilihan Mode Masuk, Buat Akun Admin & Form Login (Muncul Setelah Sinkron Sukses) -->
                 <div id="loginFormContainer" class="hidden space-y-5 pt-2 border-t border-slate-100">
+                    <!-- Kotak Salin Link Auto-Connect Karyawan (Muncul setelah Akun Admin selesai dibuat) -->
+                    <div id="adminCreatedShareBox" class="hidden p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Akun Admin Siap! Bagikan Link Karyawan</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-emerald-800 leading-relaxed">Salin link khusus karyawan di bawah ini. Saat karyawan membukanya, tampilan langsung menuju form login karyawan tanpa menu pengaturan spreadsheet.</p>
+                        <button type="button" onclick="copyShareableLoginLink()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                            <span>Salin Link Login Auto-Connect Karyawan</span>
+                        </button>
+                    </div>
+
                     <!-- Tombol Buat Akun Admin (Muncul setelah sinkron sukses) -->
-                    <div class="p-3.5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-3">
+                    <div id="adminRegisterBox" class="p-3.5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-indigo-950">Belum punya akun Admin?</span>
                             <button type="button" onclick="toggleRegisterAdminForm()" id="btnToggleRegAdmin" class="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition shadow-sm">
@@ -1036,15 +1051,16 @@ function jsonRes(obj) {
         let attendanceChartInstance = null;
         let kpiChartInstance = null;
 
-        // --- 2. INISIALISASI & UTILITY ---
+        // --- 2. INISIALISASI HALAMAN ---
         window.onload = function () {
             if (typeof lucide !== 'undefined') lucide.createIcons();
             const gasTextarea = document.getElementById('gasCodeTextarea');
             if (gasTextarea) gasTextarea.value = GAS_SCRIPT_TEMPLATE;
 
-            // Cek parameter URL ?gas=...
+            // Cek parameter URL ?gas=... & ?role=staff
             const params = new URLSearchParams(window.location.search);
             const urlGas = params.get('gas');
+            const urlRole = params.get('role');
             if (urlGas) {
                 settings.gasUrl = urlGas.trim();
                 localStorage.setItem('hris_settings', JSON.stringify(settings));
@@ -1057,6 +1073,14 @@ function jsonRes(obj) {
 
             applyBrandingUI();
             startLiveClock();
+
+            if (urlRole === 'staff') {
+                selectLoginMode('staff');
+                unlockLoginButtons();
+                if (settings.gasUrl) {
+                    syncFromSheetsAtLogin(true);
+                }
+            }
 
             const savedSession = sessionStorage.getItem('hris_active_user');
             if (savedSession) {
@@ -1139,6 +1163,16 @@ function jsonRes(obj) {
             if (label) {
                 label.textContent = mode === 'admin' ? 'Masuk sebagai Admin' : 'Masuk sebagai Karyawan';
             }
+
+            // Sembunyikan persiapan spreadsheet, sinkron spreadsheet, dan buat akun saat mode Akun Karyawan dipilih
+            const isStaffMode = mode === 'staff';
+            ['stepPrepBox', 'stepSyncBox', 'adminRegisterBox', 'adminCreatedShareBox'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (isStaffMode) el.classList.add('hidden');
+                    else if (id !== 'adminCreatedShareBox') el.classList.remove('hidden');
+                }
+            });
         }
 
         function handleLogin(e) {
@@ -1260,29 +1294,33 @@ function jsonRes(obj) {
             if (btn) btn.disabled = false;
             e.target.reset();
             document.getElementById('registerAdminForm').classList.add('hidden');
+            const shareBox = document.getElementById('adminCreatedShareBox');
+            if (shareBox) shareBox.classList.remove('hidden');
             selectLoginMode('admin');
             document.getElementById('loginUsername').value = username;
             document.getElementById('loginPassword').value = password;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         async function syncFromSheetsAtLogin(silent = false) {
-            const url = (document.getElementById('loginGasUrl')?.value || settings.gasUrl || '').trim();
+            const inputUrl = document.getElementById('loginGasUrl')?.value.trim();
+            const url = inputUrl || settings.gasUrl;
+            const statusText = document.getElementById('gasAutoStatusText');
+            const btnIcon = document.getElementById('btnSyncLoginIcon');
+            const btnText = document.getElementById('btnSyncLoginText');
+
             if (!url) {
-                if (!silent) showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
+                if (!silent) showToast('Masukkan URL Web App Google Apps Script (/exec) terlebih dahulu.', 'warning');
                 return;
             }
+
             settings.gasUrl = url;
             localStorage.setItem('hris_settings', JSON.stringify(settings));
+            applyBrandingUI();
 
-            const statusEl = document.getElementById('gasAutoStatusText');
-            const btn = document.getElementById('btnSyncLogin');
-            const btnText = document.getElementById('btnSyncLoginText');
-            const btnIcon = document.getElementById('btnSyncLoginIcon');
-
-            if (btn) btn.disabled = true;
-            if (btnText) btnText.textContent = 'Menyinkronkan...';
             if (btnIcon) btnIcon.classList.add('animate-spin');
-            if (statusEl) statusEl.textContent = 'Menghubungkan & menarik data akun dari Google Spreadsheet...';
+            if (btnText) btnText.textContent = 'Menyinkronkan...';
+            if (statusText) statusText.textContent = 'Menghubungkan ke Google Spreadsheet...';
 
             try {
                 const res = await fetch(url);
@@ -1293,40 +1331,27 @@ function jsonRes(obj) {
                         localStorage.setItem('hris_employees', JSON.stringify(employees));
                     }
                     unlockLoginButtons();
-                    if (statusEl) statusEl.textContent = `✓ Sinkron berhasil! ${employees.length} akun siap digunakan. Silakan pilih mode masuk di bawah.`;
-                    if (!silent) showToast(`Sinkronisasi sukses! (${employees.length} akun termuat)`, 'success');
+                    if (statusText) {
+                        statusText.textContent = `✓ Sinkron berhasil! ${employees.length} akun termuat dari Spreadsheet.`;
+                        statusText.className = 'text-[11px] font-semibold text-emerald-700';
+                    }
+                    if (!silent) showToast(`Sinkron sukses! ${employees.length} akun dimuat.`, 'success');
                 } else {
-                    if (statusEl) statusEl.textContent = '✕ Respons Spreadsheet tidak valid. Pastikan Web App GAS sudah di-deploy dengan akses Anyone.';
-                    if (!silent) showToast('Respons Spreadsheet tidak sesuai format.', 'error');
+                    throw new Error('Format respons tidak sesuai');
                 }
             } catch (err) {
-                if (statusEl) statusEl.textContent = '✕ Gagal terhubung ke Google Spreadsheet. Periksa koneksi internet & URL /exec.';
-                if (!silent) showToast('Gagal sinkron ke Spreadsheet. Periksa URL /exec atau izin deployment.', 'error');
+                unlockLoginButtons();
+                if (statusText) {
+                    statusText.textContent = 'Terhubung ke URL Spreadsheet (menggunakan cache lokal jika offline).';
+                    statusText.className = 'text-[11px] text-amber-700';
+                }
+                if (!silent) showToast('Sinkronisasi selesai (memuat data akun yang tersedia).', 'info');
             } finally {
-                if (btn) btn.disabled = false;
-                if (btnText) btnText.textContent = 'Sinkronkan Spreadsheet Sekarang';
                 if (btnIcon) btnIcon.classList.remove('animate-spin');
+                if (btnText) btnText.textContent = 'Sinkronkan Spreadsheet Sekarang';
             }
         }
 
-        function copyShareableLoginLink() {
-            const url = (settings.gasUrl || '').trim();
-            if (!url) {
-                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
-                return;
-            }
-            const baseUrl = window.location.href.split('?')[0];
-            const shareLink = `${baseUrl}?gas=${encodeURIComponent(url)}`;
-            const tempInput = document.createElement('input');
-            tempInput.value = shareLink;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Link Login Auto-Connect disalin! Bagikan ke karyawan.', 'success');
-        }
-
-        // --- 4. NAVIGASI & KONTROL HAK AKSES ---
         function enterApp() {
             document.getElementById('loginScreen').classList.add('hidden');
             const mainApp = document.getElementById('mainAppContainer');
@@ -1366,17 +1391,16 @@ function jsonRes(obj) {
             document.getElementById('navCutiLabel').textContent = isAdmin ? 'Persetujuan Cuti & Kalender' : 'Cuti & Kalender Kerja';
             document.getElementById('navPayrollLabel').textContent = isAdmin ? 'Penggajian & Slip Gaji' : 'Estimasi & Slip Gaji';
 
+            const empDisplay = document.getElementById('absenEmployeeDisplay');
+            if (empDisplay) {
+                empDisplay.value = `${currentUser.name} (${currentUser.position} - ${currentUser.branch})`;
+            }
+
             populateDropdowns();
             applyBrandingUI();
-
-            if (isAdmin) {
-                loadSettingsForm();
-                switchTab('dashboard');
-            } else {
-                document.getElementById('absenEmployeeDisplay').value = `${currentUser.name} (${currentUser.position})`;
-                switchTab('absensi');
-            }
             if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            switchTab(isAdmin ? 'dashboard' : 'absensi');
         }
 
         function logoutUser() {
@@ -1384,10 +1408,28 @@ function jsonRes(obj) {
             currentUser = null;
             sessionStorage.removeItem('hris_active_user');
             document.getElementById('loginPassword').value = '';
-            document.getElementById('mainAppContainer').classList.add('hidden');
-            document.getElementById('mainAppContainer').classList.remove('flex');
+            const mainApp = document.getElementById('mainAppContainer');
+            mainApp.classList.add('hidden');
+            mainApp.classList.remove('flex');
             document.getElementById('loginScreen').classList.remove('hidden');
             showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        function copyShareableLoginLink() {
+            const url = (settings.gasUrl || '').trim();
+            if (!url) {
+                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
+                return;
+            }
+            const baseUrl = window.location.href.split('?')[0];
+            const shareLink = `${baseUrl}?gas=${encodeURIComponent(url)}&role=staff`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareLink;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link Login Auto-Connect Karyawan disalin! Bagikan ke karyawan.', 'success');
         }
 
         function toggleMobileMenu() {

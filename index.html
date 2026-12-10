@@ -597,24 +597,25 @@
                         </div>
 
                         <!-- Form Buat Akun Admin Baru -->
-                        <form id="registerAdminForm" class="hidden mt-3 pt-3 border-t border-blue-200 space-y-2.5">
+                        <form id="registerAdminForm" novalidate onsubmit="handleRegisterAdmin(event)" class="hidden mt-3 pt-3 border-t border-blue-200 space-y-2.5">
                             <div>
                                 <label class="block text-[11px] font-semibold text-blue-900 mb-1">Nama Lengkap Admin / Owner</label>
-                                <input type="text" id="regAdminName" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
+                                <input type="text" id="regAdminName" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-blue-900 mb-1">Username Login</label>
-                                    <input type="text" id="regAdminUser" required placeholder="admin" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
+                                    <input type="text" id="regAdminUser" placeholder="admin" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-blue-900 mb-1">PIN / Password</label>
-                                    <input type="password" id="regAdminPin" required placeholder="1234" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
+                                    <input type="password" id="regAdminPin" placeholder="1234" class="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-white">
                                 </div>
                             </div>
-                            <button type="submit" id="btnSubmitRegAdmin" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm">
+                            <button type="button" onclick="handleRegisterAdmin(event)" id="btnSubmitRegAdmin" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white rounded-lg text-xs font-bold shadow-sm cursor-pointer">
                                 Simpan Akun Admin ke Spreadsheet
                             </button>
+                            <div id="regAdminFeedbackMsg" class="hidden text-[11px] font-semibold p-2 rounded-lg"></div>
                         </form>
                     </div>
 
@@ -632,18 +633,19 @@
                     </div>
 
                     <!-- Form Login -->
-                    <form id="loginForm" class="space-y-3">
+                    <form id="loginForm" novalidate onsubmit="handleLogin(event)" class="space-y-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Username / ID Karyawan</label>
-                            <input type="text" id="loginUsername" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl">
+                            <input type="text" id="loginUsername" placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">PIN / Password</label>
-                            <input type="password" id="loginPassword" required placeholder="••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl">
+                            <input type="password" id="loginPassword" placeholder="••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl">
                         </div>
-                        <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2">
+                        <button type="button" onclick="handleLogin(event)" id="btnLoginSubmit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Sistem
                         </button>
+                        <div id="loginFeedbackMsg" class="hidden text-xs font-semibold p-2.5 rounded-xl text-center"></div>
                     </form>
                 </div>
             </div>
@@ -1421,7 +1423,11 @@ function doPost(e) {
 
         let appState = {
             settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-            employees: [],
+            employees: [
+                { id: 'ADM-01', name: 'Admin Toko', username: 'admin', pin: '1234', role: 'admin', department: 'Manajemen', position: 'Owner / Admin', branchId: 'BR-01', baseSalary: 5000000, status: 'Aktif' },
+                { id: 'EMP-01', name: 'Budi Santoso', username: 'budi', pin: '1234', role: 'staff', department: 'Kasir & Keuangan', position: 'Kasir', branchId: 'BR-01', baseSalary: 3200000, status: 'Aktif' },
+                { id: 'EMP-02', name: 'Siti Aminah', username: 'siti', pin: '1234', role: 'staff', department: 'Operasional Toko', position: 'Pramuniaga', branchId: 'BR-01', baseSalary: 3000000, status: 'Aktif' }
+            ],
             attendanceLogs: [],
             kpiTargets: [],
             leaveRequests: [],
@@ -1446,6 +1452,7 @@ function doPost(e) {
             checkUrlAutoConnect();
             updateBrandUI();
             startLiveClock();
+            restoreActiveSession();
             if (window.lucide) lucide.createIcons();
         };
 
@@ -1455,7 +1462,9 @@ function doPost(e) {
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-                    appState.employees = parsed.employees || [];
+                    if (Array.isArray(parsed.employees) && parsed.employees.length > 0) {
+                        appState.employees = parsed.employees;
+                    }
                     appState.attendanceLogs = parsed.attendanceLogs || [];
                     appState.kpiTargets = parsed.kpiTargets || [];
                     appState.leaveRequests = parsed.leaveRequests || [];
@@ -1465,9 +1474,27 @@ function doPost(e) {
                 if (savedGas) {
                     document.getElementById('loginGasUrl').value = savedGas;
                     appState.settings.gasUrl = savedGas;
+                    // Buka form login secara otomatis jika sudah pernah sinkron atau memiliki akun lokal
+                    document.getElementById('loginFormContainer').classList.remove('hidden');
                 }
             } catch (e) {
                 console.error('Gagal memuat cache lokal:', e);
+            }
+        }
+
+        function restoreActiveSession() {
+            try {
+                const sessionData = sessionStorage.getItem('hris_toko_active_user');
+                if (sessionData) {
+                    const user = JSON.parse(sessionData);
+                    const validUser = appState.employees.find(e => e.id === user.id || e.username === user.username);
+                    if (validUser && validUser.status !== 'Nonaktif') {
+                        appState.currentUser = validUser;
+                        enterApplication(true);
+                    }
+                }
+            } catch (e) {
+                console.error('Gagal memulihkan sesi:', e);
             }
         }
 
@@ -1712,12 +1739,15 @@ function doPost(e) {
 
         async function pushToCloud(sheetName, action, payloadData) {
             const url = appState.settings.gasUrl;
-            if (!url) return;
+            if (!url || !url.startsWith('http')) return false;
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
             try {
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         sheet: sheetName,
                         action: action,
@@ -1725,8 +1755,12 @@ function doPost(e) {
                         rows: action === 'replaceAll' ? payloadData : undefined
                     })
                 });
+                clearTimeout(timeoutId);
+                return true;
             } catch (e) {
-                console.error('Gagal push ke cloud:', e);
+                clearTimeout(timeoutId);
+                console.warn('Sinkronisasi background non-blocking dilewati:', e.message);
+                return false;
             }
         }
 
@@ -1743,45 +1777,94 @@ function doPost(e) {
             showToast('Link login karyawan otomatis tersalin ke clipboard!', 'success');
         }
 
-        function toggleRegisterAdminForm() {
-            document.getElementById('registerAdminForm').classList.toggle('hidden');
+        function setInlineFeedback(elId, message, type = 'error') {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const styles = {
+                error: 'bg-rose-50 text-rose-700 border border-rose-200',
+                success: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                warning: 'bg-amber-50 text-amber-800 border border-amber-200',
+                info: 'bg-blue-50 text-blue-700 border border-blue-200'
+            };
+            el.className = `text-xs font-semibold p-2.5 rounded-xl mt-2 ${styles[type] || styles.info}`;
+            el.textContent = message;
+            el.classList.remove('hidden');
         }
 
-        document.getElementById('registerAdminForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const name = document.getElementById('regAdminName').value.trim();
-            const username = document.getElementById('regAdminUser').value.trim();
-            const pin = document.getElementById('regAdminPin').value.trim();
+        function toggleRegisterAdminForm() {
+            const form = document.getElementById('registerAdminForm');
+            form.classList.toggle('hidden');
+            const fb = document.getElementById('regAdminFeedbackMsg');
+            if (fb) fb.classList.add('hidden');
+        }
+
+        function handleRegisterAdmin(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            const nameEl = document.getElementById('regAdminName');
+            const userEl = document.getElementById('regAdminUser');
+            const pinEl = document.getElementById('regAdminPin');
+            const btn = document.getElementById('btnSubmitRegAdmin');
+
+            const name = nameEl ? nameEl.value.trim() : '';
+            const username = userEl ? userEl.value.trim() : '';
+            const pin = pinEl ? pinEl.value.trim() : '';
+
+            if (!name || !username || !pin) {
+                const msg = 'Harap isi Nama Lengkap, Username, dan PIN Admin terlebih dahulu!';
+                setInlineFeedback('regAdminFeedbackMsg', msg, 'error');
+                showToast(msg, 'error');
+                return;
+            }
 
             if (appState.employees.some(emp => emp.username.toLowerCase() === username.toLowerCase())) {
-                showToast('Username sudah digunakan!', 'error');
+                const msg = `Username "${username}" sudah terdaftar! Gunakan username lain atau langsung masuk.`;
+                setInlineFeedback('regAdminFeedbackMsg', msg, 'warning');
+                showToast(msg, 'warning');
                 return;
             }
 
             const newAdmin = {
                 id: 'ADM-' + Date.now().toString().slice(-4),
-                name,
-                username,
-                pin,
+                name: name,
+                username: username,
+                pin: pin,
                 role: 'admin',
                 department: 'Manajemen',
                 position: 'Owner / Admin',
-                branchId: appState.settings.branches[0]?.id || 'BR-01',
+                branchId: (appState.settings.branches && appState.settings.branches[0]) ? appState.settings.branches[0].id : 'BR-01',
                 baseSalary: 5000000,
                 status: 'Aktif'
             };
 
+            // 1. Simpan langsung secara sinkron ke state & localStorage agar tidak pernah terblokir
             appState.employees.push(newAdmin);
             saveLocalCache();
-            await pushToCloud('Akun_Karyawan', 'replaceAll', appState.employees);
 
-            showToast('Akun Admin berhasil dibuat & disimpan ke Spreadsheet!', 'success');
-            document.getElementById('registerAdminForm').reset();
-            document.getElementById('registerAdminForm').classList.add('hidden');
+            // 2. Isi otomatis kolom login & tampilkan tombol share link
             document.getElementById('loginUsername').value = username;
             document.getElementById('loginPassword').value = pin;
             selectLoginRole('admin');
-        });
+            document.getElementById('btnShareLoginLink').classList.remove('hidden');
+
+            // 3. Reset input & tampilkan konfirmasi instan
+            nameEl.value = '';
+            userEl.value = '';
+            pinEl.value = '';
+
+            const successMsg = `Akun Admin "${username}" berhasil disimpan! Silakan klik "Masuk ke Sistem" di bawah.`;
+            setInlineFeedback('regAdminFeedbackMsg', successMsg, 'success');
+            setInlineFeedback('loginFeedbackMsg', `Akun "${username}" siap digunakan untuk login.`, 'info');
+            showToast(successMsg, 'success');
+
+            // 4. Kirim ke Google Sheets secara non-blocking di latar belakang
+            if (appState.settings.gasUrl) {
+                if (btn) btn.textContent = 'Menyinkronkan ke Sheets...';
+                pushToCloud('Akun_Karyawan', 'replaceAll', appState.employees).finally(() => {
+                    if (btn) btn.textContent = 'Simpan Akun Admin ke Spreadsheet';
+                });
+            }
+        }
 
         function selectLoginRole(role) {
             appState.selectedLoginRole = role;
@@ -1796,34 +1879,59 @@ function doPost(e) {
             }
         }
 
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const user = document.getElementById('loginUsername').value.trim();
-            const pass = document.getElementById('loginPassword').value.trim();
+        function handleLogin(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            const user = userInput ? userInput.value.trim() : '';
+            const pass = passInput ? passInput.value.trim() : '';
+
+            if (!user || !pass) {
+                const msg = 'Masukkan Username / ID Karyawan dan PIN / Password!';
+                setInlineFeedback('loginFeedbackMsg', msg, 'error');
+                showToast(msg, 'error');
+                return;
+            }
 
             const found = appState.employees.find(emp =>
-                emp.username.toLowerCase() === user.toLowerCase() &&
+                (String(emp.username).toLowerCase() === user.toLowerCase() || String(emp.id).toLowerCase() === user.toLowerCase()) &&
                 String(emp.pin) === String(pass)
             );
 
             if (!found) {
-                showToast('Username atau PIN salah!', 'error');
+                const msg = 'Username atau PIN tidak cocok! Periksa kembali atau buat akun Admin baru.';
+                setInlineFeedback('loginFeedbackMsg', msg, 'error');
+                showToast(msg, 'error');
                 return;
             }
             if (found.status === 'Nonaktif') {
-                showToast('Akun Anda dinonaktifkan. Hubungi Admin toko.', 'error');
+                const msg = 'Akun Anda berstatus Nonaktif. Hubungi Admin toko.';
+                setInlineFeedback('loginFeedbackMsg', msg, 'error');
+                showToast(msg, 'error');
                 return;
             }
             if (appState.selectedLoginRole === 'admin' && found.role !== 'admin') {
-                showToast('Akun ini bukan akun Admin! Silakan pilih mode Karyawan Toko.', 'warning');
+                const msg = 'Akun ini adalah akun Karyawan. Pindahkan mode masuk ke "Karyawan Toko".';
+                setInlineFeedback('loginFeedbackMsg', msg, 'warning');
+                showToast(msg, 'warning');
                 return;
             }
 
-            appState.currentUser = found;
-            enterApplication();
-        });
+            const fb = document.getElementById('loginFeedbackMsg');
+            if (fb) fb.classList.add('hidden');
 
-        function enterApplication() {
+            appState.currentUser = found;
+            try {
+                sessionStorage.setItem('hris_toko_active_user', JSON.stringify(found));
+            } catch (err) {
+                console.warn('SessionStorage tidak tersedia:', err);
+            }
+
+            enterApplication(false);
+        }
+
+        function enterApplication(isSilent = false) {
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('appShell').classList.remove('hidden');
 
@@ -1844,12 +1952,17 @@ function doPost(e) {
             document.getElementById('payrollMonthInput').value = todayStr.slice(0, 7);
 
             switchView('dashboard');
-            showToast(`Selamat datang, ${u.name}!`, 'success');
+            if (!isSilent) {
+                showToast(`Selamat datang, ${u.name}!`, 'success');
+            }
         }
 
         function logout() {
             stopCameraAndGPS();
             appState.currentUser = null;
+            try {
+                sessionStorage.removeItem('hris_toko_active_user');
+            } catch (e) {}
             document.getElementById('appShell').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('loginPassword').value = '';

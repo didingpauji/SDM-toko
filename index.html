@@ -238,15 +238,6 @@
                             <div id="radiusAlertBanner" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                                 Menunggu pembacaan titik GPS...
                             </div>
-                            <!-- Tombol Simulasi GPS untuk Testing Cepat -->
-                            <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
-                                <button type="button" onclick="simulateGps(true)" class="flex-1 py-1.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-semibold transition">
-                                    Simulasi Dalam Radius
-                                </button>
-                                <button type="button" onclick="simulateGps(false)" class="flex-1 py-1.5 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-semibold transition">
-                                    Simulasi Luar Radius
-                                </button>
-                            </div>
                         </div>
                     </div>
 
@@ -267,11 +258,6 @@
                                 </div>
                                 <p class="text-sm font-semibold text-white">Kamera Belum Diaktifkan</p>
                                 <p id="cameraIdleHint" class="text-xs text-slate-400 max-w-xs mx-auto">Kamera hanya menyala saat tombol <strong>Mulai Presensi</strong> ditekan dan Anda berada di dalam radius lokasi toko.</p>
-                            </div>
-                            <div id="cameraFallbackView" class="hidden text-center p-6 space-y-2 text-slate-300">
-                                <i data-lucide="camera-off" class="w-10 h-10 mx-auto text-slate-400"></i>
-                                <p class="text-sm font-semibold">Mode Simulasi Kamera Aktif</p>
-                                <p class="text-xs text-slate-400 max-w-xs mx-auto">Kamera browser tidak tersedia/diblokir. Klik "Ambil Foto & Watermark" untuk membuat bukti kehadiran berstempel GPS.</p>
                             </div>
                             <img id="capturedPhotoPreview" src="" alt="Hasil Foto Watermark" class="hidden w-full h-full object-contain bg-black">
                             <canvas id="photoCanvas" class="hidden"></canvas>
@@ -987,365 +973,29 @@ function jsonRes(obj) {
         let isWithinRadius = false;
         let activeMediaStream = null;
         let isCameraActive = false;
-        let isSimulationCamera = false;
         let capturedPhotoDataUrl = '';
         let attendanceChartInstance = null;
         let kpiChartInstance = null;
-
-        // --- 2. INITIALIZATION & CLOCK ---
-        window.onload = function () {
-            document.getElementById('gasCodeTextarea').value = GAS_SCRIPT_TEMPLATE;
-
-            // Cek parameter ?gas= di URL (Magic Link untuk HP Karyawan)
-            const urlParams = new URLSearchParams(window.location.search);
-            const paramGas = urlParams.get('gas');
-            if (paramGas && paramGas.startsWith('https://script.google.com/')) {
-                settings.gasUrl = paramGas.trim();
-                localStorage.setItem('hris_settings', JSON.stringify(settings));
-            }
-
-            if (settings.gasUrl) {
-                document.getElementById('loginGasUrl').value = settings.gasUrl;
-                const statusEl = document.getElementById('gasAutoStatusText');
-                if (statusEl) statusEl.textContent = '✓ URL Spreadsheet sudah tersimpan otomatis di perangkat ini.';
-                syncFromSheetsAtLogin(true);
-            }
-
-            applyBrandingUI();
-            updateClock();
-            setInterval(updateClock, 1000);
-            lucide.createIcons();
-
-            const savedSession = sessionStorage.getItem('hris_active_user');
-            if (savedSession) {
-                try {
-                    currentUser = JSON.parse(savedSession);
-                    enterApp();
-                } catch (e) {
-                    sessionStorage.removeItem('hris_active_user');
-                }
-            }
-        };
-
-        function updateClock() {
-            const now = new Date();
-            const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-            const el = document.getElementById('liveClock');
-            if (el) el.textContent = now.toLocaleDateString('id-ID', opts);
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-            const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-all duration-300`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        // --- 3. LOGIN & SYNC SPREADSHEET ---
-        function selectLoginMode(mode) {
-            selectedLoginMode = mode;
-            document.querySelectorAll('.login-mode-btn').forEach(btn => {
-                btn.classList.remove('border-2', 'border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
-            });
-            const activeBtn = document.getElementById('modeBtn-' + mode);
-            if (activeBtn) {
-                activeBtn.classList.add('border-2', 'border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
-            }
-
-            const userInput = document.getElementById('loginUsername');
-            const passInput = document.getElementById('loginPassword');
-            const submitLabel = document.getElementById('loginSubmitLabel');
-
-            if (mode === 'admin') {
-                userInput.value = '';
-                passInput.value = '';
-                submitLabel.textContent = 'Masuk sebagai Admin';
-            } else {
-                userInput.value = '';
-                passInput.value = '';
-                submitLabel.textContent = 'Masuk sebagai Karyawan';
-            }
-        }
-
-        function handleLogin(event) {
-            event.preventDefault();
-            const username = document.getElementById('loginUsername').value.trim().toLowerCase();
-            const password = document.getElementById('loginPassword').value.trim();
-
-            const found = employees.find(emp =>
-                emp.username.toLowerCase() === username &&
-                String(emp.password) === password &&
-                emp.status !== 'Nonaktif'
-            );
-
-            if (!found) {
-                showToast('Username atau PIN salah, atau akun tidak aktif.', 'error');
-                return;
-            }
-
-            const expectedRole = selectedLoginMode === 'admin' ? 'admin' : 'staff';
-            if (found.systemRole !== expectedRole) {
-                showToast(`Akun ini terdaftar sebagai ${found.systemRole.toUpperCase()}. Pilih mode masuk yang sesuai.`, 'warning');
-                return;
-            }
-
-            currentUser = found;
-            sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
-            enterApp();
-            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
-        }
-
-        function logoutUser() {
-            stopCameraStream();
-            currentUser = null;
-            sessionStorage.removeItem('hris_active_user');
-            document.getElementById('loginPassword').value = '';
-            document.getElementById('mainAppContainer').classList.add('hidden');
-            document.getElementById('mainAppContainer').classList.remove('flex');
-            document.getElementById('loginScreen').classList.remove('hidden');
-            showToast('Anda telah keluar dari aplikasi.', 'info');
-        }
-
-        function toggleGasLoginPanel() {
-            document.getElementById('gasLoginPanel').classList.toggle('hidden');
-        }
-
-        function autoSaveGasUrl(val) {
-            const cleanUrl = val.trim();
-            settings.gasUrl = cleanUrl;
-            localStorage.setItem('hris_settings', JSON.stringify(settings));
-            const loginInput = document.getElementById('loginGasUrl');
-            const cfgInput = document.getElementById('cfgGasUrl');
-            if (loginInput && loginInput.value !== cleanUrl) loginInput.value = cleanUrl;
-            if (cfgInput && cfgInput.value !== cleanUrl) cfgInput.value = cleanUrl;
-            applyBrandingUI();
-        }
-
-        function copyShareableLoginLink() {
-            const url = (settings.gasUrl || '').trim();
-            if (!url) {
-                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
-                return;
-            }
-            const baseUrl = window.location.href.split('?')[0];
-            const shareLink = `${baseUrl}?gas=${encodeURIComponent(url)}`;
-            const tempInput = document.createElement('input');
-            tempInput.value = shareLink;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Link Login Auto-Connect disalin! Karyawan tidak perlu input URL lagi.', 'success');
-        }
-
-        async function syncFromSheetsAtLogin(isSilent = false) {
-            const url = (document.getElementById('loginGasUrl').value || settings.gasUrl || '').trim();
-            if (!url) {
-                if (!isSilent) showToast('Masukkan URL Web App Apps Script (/exec) terlebih dahulu.', 'warning');
-                return;
-            }
-            autoSaveGasUrl(url);
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data.status === 'success' && Array.isArray(data.employees) && data.employees.length > 0) {
-                    employees = data.employees;
-                    localStorage.setItem('hris_employees', JSON.stringify(employees));
-                    if (!isSilent) showToast(`Berhasil menarik ${employees.length} akun dari Google Sheets!`, 'success');
-                } else if (!isSilent) {
-                    showToast('Terhubung, namun belum ada data akun baru di tab Akun_Karyawan.', 'info');
-                }
-            } catch (err) {
-                if (!isSilent) showToast('Gagal menarik data. Pastikan deployment Web App diatur ke "Anyone".', 'error');
-            }
-        }
-
-        // --- 4. NAVIGATION & UI HELPERS ---
-        function enterApp() {
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('mainAppContainer').classList.remove('hidden');
-            document.getElementById('mainAppContainer').classList.add('flex');
-
-            const isAdmin = currentUser.systemRole === 'admin';
-            document.getElementById('loggedUserBadge').textContent = `${isAdmin ? 'Admin' : 'Staff'} • ${currentUser.name}`;
-
-            // Filter menu sesuai role (Presensi HANYA muncul untuk Staff)
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const allowed = (btn.dataset.roles || '').split(',');
-                if (allowed.includes(currentUser.systemRole)) {
-                    btn.classList.remove('hidden');
-                } else {
-                    btn.classList.add('hidden');
-                }
-            });
-
-            document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
-                if (isAdmin) el.classList.remove('hidden');
-                else el.classList.add('hidden');
-            });
-
-            document.querySelectorAll('[data-staff-only="true"]').forEach(el => {
-                if (!isAdmin) el.classList.remove('hidden');
-                else el.classList.add('hidden');
-            });
-
-            const calWrapper = document.getElementById('calendarCardWrapper');
-            if (calWrapper) {
-                if (isAdmin) {
-                    calWrapper.classList.remove('lg:col-span-7');
-                    calWrapper.classList.add('lg:col-span-12');
-                } else {
-                    calWrapper.classList.remove('lg:col-span-12');
-                    calWrapper.classList.add('lg:col-span-7');
-                }
-            }
-
-            document.getElementById('navDashboardLabel').textContent = isAdmin ? 'Statistik & Laporan' : 'Riwayat Absensi Saya';
-            document.getElementById('navPayrollLabel').textContent = isAdmin ? 'Penggajian & Slip Gaji' : 'Estimasi Penghasilan';
-
-            populateDropdowns();
-            applyBrandingUI();
-
-            if (isAdmin) {
-                switchTab('dashboard');
-            } else {
-                document.getElementById('absenEmployeeDisplay').value = `${currentUser.name} (${currentUser.position})`;
-                const branchSelect = document.getElementById('absenBranchSelect');
-                if (branchSelect && currentUser.branch) {
-                    branchSelect.value = currentUser.branch;
-                }
-                const shiftSelect = document.getElementById('absenShiftSelect');
-                if (shiftSelect && currentUser.shift) {
-                    shiftSelect.value = currentUser.shift;
-                }
-                switchTab('absensi');
-                detectLocation();
-            }
-            lucide.createIcons();
-        }
-
-        function toggleMobileMenu() {
-            const nav = document.getElementById('navMenu');
-            const foot = document.getElementById('sidebarFooter');
-            nav.classList.toggle('hidden');
-            nav.classList.toggle('flex');
-            foot.classList.toggle('hidden');
-            foot.classList.toggle('flex');
-        }
-
-        function switchTab(tabId) {
-            if (tabId !== 'absensi') {
-                stopCameraStream();
-            }
-            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById('tab-' + tabId);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
-                    btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
-                } else {
-                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
-                    btn.classList.add('text-slate-300', 'hover:bg-slate-800');
-                }
-            });
-
-            const titles = {
-                absensi: 'Absensi Kamera & GPS',
-                dashboard: 'Statistik & Laporan Kehadiran',
-                cuti: 'Cuti & Kalender Jadwal Kerja',
-                kinerja: 'Manajemen Akun & Kinerja KPI',
-                payroll: 'Penggajian & Slip Gaji',
-                profil_staff: 'Profil Karyawan & Ketentuan Kerja',
-                pengaturan: 'Pengaturan Toko & SDM (Admin)'
-            };
-            document.getElementById('pageTitle').textContent = titles[tabId] || 'HRIS Toko';
-
-            if (tabId === 'dashboard') renderDashboard();
-            if (tabId === 'cuti') renderLeaveAndCalendar();
-            if (tabId === 'kinerja') renderEmployeeAndKpi();
-            if (tabId === 'payroll') renderPayroll();
-            if (tabId === 'profil_staff') renderStaffProfile();
-            if (tabId === 'pengaturan') loadSettingsForm();
-
-            if (window.innerWidth < 768) {
-                document.getElementById('navMenu').classList.add('hidden');
-                document.getElementById('sidebarFooter').classList.add('hidden');
-            }
-            lucide.createIcons();
-        }
-
-        function applyBrandingUI() {
-            const logoUrl = settings.storeLogo || 'https://placehold.co/120x120/4f46e5/ffffff?text=TOKO';
-            document.getElementById('loginStoreName').textContent = settings.storeName;
-            document.getElementById('sidebarStoreName').textContent = settings.storeName;
-            document.getElementById('loginLogoImg').src = logoUrl;
-            document.getElementById('sidebarLogo').src = logoUrl;
-
-            const badge = document.getElementById('sheetConnectionBadge');
-            if (settings.gasUrl && settings.gasUrl.startsWith('https://script.google.com/')) {
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Google Sheets';
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)';
-            }
-        }
-
-        function populateDropdowns() {
-            const branchOptions = settings.branches.map(b => `<option value="${b.name}">${b.name} (Radius ${b.radius}m)</option>`).join('');
-            const absenBranch = document.getElementById('absenBranchSelect');
-            const newEmpBranch = document.getElementById('newEmpBranch');
-            if (absenBranch) absenBranch.innerHTML = branchOptions;
-            if (newEmpBranch) newEmpBranch.innerHTML = settings.branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
-
-            const shifts = settings.shiftSchedules || DEFAULT_SETTINGS.shiftSchedules;
-            const shiftOptions = shifts.map(s => `<option value="${s.name}">${s.name} (${s.start} - ${s.end})</option>`).join('');
-            const absenShift = document.getElementById('absenShiftSelect');
-            const newEmpShift = document.getElementById('newEmpShift');
-            if (absenShift) absenShift.innerHTML = shiftOptions;
-            if (newEmpShift) newEmpShift.innerHTML = shiftOptions;
-
-            const posList = (settings.positions || 'Staff').split(',').map(p => p.trim()).filter(Boolean);
-            const newEmpPos = document.getElementById('newEmpPosition');
-            if (newEmpPos) newEmpPos.innerHTML = posList.map(p => `<option value="${p}">${p}</option>`).join('');
-        }
-
-        // --- 5. GPS GEOFENCING & KAMERA ON-DEMAND ---
-        function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
-            const R = 6371000;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-        }
-
-        function getSelectedBranch() {
-            const name = document.getElementById('absenBranchSelect').value;
-            return settings.branches.find(b => b.name === name) || settings.branches[0];
-        }
-
+// ... existing code ... -->
         function detectLocation() {
             const banner = document.getElementById('radiusAlertBanner');
+            const startBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            isWithinRadius = false;
+            if (startBtn) startBtn.disabled = true;
+            if (captureBtn) captureBtn.disabled = true;
+
             banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
             banner.textContent = 'Mendeteksi koordinat GPS perangkat...';
 
             if (!navigator.geolocation) {
-                simulateGps(true);
+                currentCoords = null;
+                currentDistance = null;
+                document.getElementById('gpsCoordsText').textContent = 'GPS tidak didukung perangkat';
+                document.getElementById('gpsDistanceText').textContent = '-';
+                banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200';
+                banner.textContent = '✕ Perangkat atau browser tidak mendukung GPS (navigator.geolocation).';
+                if (isCameraActive) stopCameraStream();
                 return;
             }
             navigator.geolocation.getCurrentPosition(
@@ -1353,36 +1003,39 @@ function jsonRes(obj) {
                     currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                     recalculateDistance();
                 },
-                () => {
-                    banner.textContent = 'Izin GPS ditolak/tidak tersedia. Gunakan tombol Simulasi Dalam Radius untuk pengujian.';
+                (err) => {
+                    currentCoords = null;
+                    currentDistance = null;
+                    isWithinRadius = false;
+                    document.getElementById('gpsCoordsText').textContent = 'Akses GPS gagal/ditolak';
+                    document.getElementById('gpsDistanceText').textContent = '-';
+                    banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200';
+                    banner.textContent = `✕ Gagal membaca GPS (${err.message || 'Izin lokasi diperlukan'}). Aktifkan GPS & izinkan lokasi.`;
+                    if (isCameraActive) stopCameraStream();
                 },
-                { enableHighAccuracy: true, timeout: 8000 }
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
-        }
-
-        function simulateGps(inside) {
-            const branch = getSelectedBranch();
-            if (inside) {
-                currentCoords = { lat: Number(branch.lat) + 0.00005, lng: Number(branch.lng) + 0.00005 };
-            } else {
-                currentCoords = { lat: Number(branch.lat) + 0.015, lng: Number(branch.lng) + 0.015 };
-            }
-            recalculateDistance();
         }
 
         function recalculateDistance() {
             const branch = getSelectedBranch();
             document.getElementById('gpsMaxRadiusText').textContent = branch.radius;
-            if (!currentCoords) return;
+            const banner = document.getElementById('radiusAlertBanner');
+            const startBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+
+            if (!currentCoords) {
+                isWithinRadius = false;
+                startBtn.disabled = true;
+                captureBtn.disabled = true;
+                return;
+            }
 
             document.getElementById('gpsCoordsText').textContent = `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`;
             currentDistance = calculateHaversineMeters(currentCoords.lat, currentCoords.lng, Number(branch.lat), Number(branch.lng));
             document.getElementById('gpsDistanceText').textContent = `${currentDistance} meter`;
 
             isWithinRadius = currentDistance <= Number(branch.radius);
-            const banner = document.getElementById('radiusAlertBanner');
-            const startBtn = document.getElementById('startCameraBtn');
-            const captureBtn = document.getElementById('captureBtn');
 
             if (isWithinRadius) {
                 banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
@@ -1405,38 +1058,36 @@ function jsonRes(obj) {
         }
 
         async function startAttendanceCamera() {
-            if (!isWithinRadius) {
-                showToast('Anda berada di luar radius lokasi kerja! Presensi ditolak.', 'error');
+            if (!isWithinRadius || !currentCoords) {
+                showToast('Anda harus berada di dalam radius lokasi kerja dengan GPS aktif untuk memulai presensi.', 'error');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Kamera perangkat tidak tersedia pada browser ini.', 'error');
                 return;
             }
             const video = document.getElementById('cameraVideo');
             const idleView = document.getElementById('cameraIdleView');
-            const fallbackView = document.getElementById('cameraFallbackView');
             const badge = document.getElementById('cameraModeBadge');
-
-            idleView.classList.add('hidden');
-            document.getElementById('capturedPhotoPreview').classList.add('hidden');
-            document.getElementById('startCameraBtn').classList.add('hidden');
-            document.getElementById('captureBtn').classList.remove('hidden');
-            document.getElementById('captureBtn').disabled = false;
-            document.getElementById('retakeBtn').classList.remove('hidden');
 
             try {
                 activeMediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
                 video.srcObject = activeMediaStream;
                 video.classList.remove('hidden');
-                fallbackView.classList.add('hidden');
+                idleView.classList.add('hidden');
+                document.getElementById('capturedPhotoPreview').classList.add('hidden');
+                document.getElementById('startCameraBtn').classList.add('hidden');
+                document.getElementById('captureBtn').classList.remove('hidden');
+                document.getElementById('captureBtn').disabled = false;
+                document.getElementById('retakeBtn').classList.remove('hidden');
+
                 isCameraActive = true;
-                isSimulationCamera = false;
                 badge.textContent = 'Kamera Aktif (Siap Foto)';
                 badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
             } catch (err) {
-                video.classList.add('hidden');
-                fallbackView.classList.remove('hidden');
-                isCameraActive = true;
-                isSimulationCamera = true;
-                badge.textContent = 'Mode Simulasi Kamera';
-                badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+                stopCameraStream();
+                resetCameraView();
+                showToast('Akses kamera ditolak atau tidak ditemukan. Izinkan akses kamera di browser.', 'error');
             }
         }
 
@@ -1451,8 +1102,6 @@ function jsonRes(obj) {
                 video.srcObject = null;
                 video.classList.add('hidden');
             }
-            const fallbackView = document.getElementById('cameraFallbackView');
-            if (fallbackView) fallbackView.classList.add('hidden');
 
             const badge = document.getElementById('cameraModeBadge');
             if (badge && !capturedPhotoDataUrl) {
@@ -1462,36 +1111,27 @@ function jsonRes(obj) {
         }
 
         function capturePhotoWithWatermark() {
-            if (!isWithinRadius) {
-                showToast('Tidak dapat mengambil foto di luar radius lokasi kerja!', 'error');
+            if (!isWithinRadius || !currentCoords) {
+                showToast('Tidak dapat mengambil foto di luar radius lokasi kerja atau tanpa GPS valid!', 'error');
                 stopCameraStream();
                 return;
             }
+            const video = document.getElementById('cameraVideo');
+            if (!isCameraActive || !activeMediaStream || video.readyState < 2) {
+                showToast('Kamera belum siap menampilkan gambar asli. Tunggu sesaat lalu coba lagi.', 'warning');
+                return;
+            }
+
             const canvas = document.getElementById('photoCanvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = 640;
-            canvas.height = 480;
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
 
-            const video = document.getElementById('cameraVideo');
-            if (!isSimulationCamera && video.readyState >= 2) {
-                ctx.save();
-                ctx.translate(canvas.width, 0);
-                ctx.scale(-1, 1);
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                ctx.restore();
-            } else {
-                const grad = ctx.createLinearGradient(0, 0, 640, 480);
-                grad.addColorStop(0, '#1e293b');
-                grad.addColorStop(1, '#312e81');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 640, 480);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 22px Inter, sans-serif';
-                ctx.fillText('BUKTI PRESENSI TERVERIFIKASI GPS', 30, 210);
-                ctx.font = '15px Inter, sans-serif';
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillText(`Karyawan: ${currentUser.name} (${currentUser.position})`, 30, 245);
-            }
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
 
             // Matikan kamera segera setelah jepret
             stopCameraStream();
@@ -1501,7 +1141,7 @@ function jsonRes(obj) {
             const dateStr = now.toLocaleDateString('id-ID');
             const timeStr = now.toLocaleTimeString('id-ID');
             const branch = getSelectedBranch();
-            const coordStr = currentCoords ? `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}` : '-';
+            const coordStr = `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`;
 
             ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
             ctx.fillRect(0, canvas.height - 105, canvas.width, 105);

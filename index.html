@@ -544,8 +544,9 @@
 
                 <!-- Tabel Daftar Karyawan & Penilaian KPI -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                         <h3 class="font-bold text-slate-800 text-sm">Daftar Akun Karyawan & Penilaian Kinerja KPI</h3>
+                        <span class="text-[11px] text-slate-500">Klik <strong>Edit</strong> untuk mengubah jabatan, cabang, shift, PIN, atau gaji</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -740,6 +741,10 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">Daftar Cabang & Titik GPS Aktif</span>
+                            <span class="text-[11px] text-slate-500">Klik <strong>Edit</strong> untuk ubah nama cabang, titik koordinat, atau radius</span>
+                        </div>
                         <div id="branchListContainer" class="space-y-2"></div>
                     </div>
 
@@ -831,13 +836,67 @@
                             <p class="text-[11px] text-slate-500 mt-1.5">Bagikan link hasil tombol di atas ke grup WhatsApp karyawan agar HP karyawan langsung terhubung ke Spreadsheet tanpa input URL manual.</p>
                         </div>
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                            <p class="font-bold text-slate-800">Sistem HRIS & Absensi Toko v2.6</p>
-                            <p>Terintegrasi penuh dengan Google Spreadsheet 5-Tab (Sinkron Akun, Cabang GPS, Shift & Pengaturan) + Google Drive Photo Watermark.</p>
+                            <p class="font-bold text-slate-800">Sistem HRIS & Absensi Toko v2.7</p>
+                            <p>Terintegrasi penuh dengan Google Spreadsheet 5-Tab (Edit & Sinkron Akun, Edit & Sinkron Cabang GPS, Shift & Pengaturan) + Google Drive Photo Watermark.</p>
                         </div>
                     </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL EDIT CABANG & TITIK GPS (ADMIN)      -->
+    <!-- ========================================== -->
+    <div id="editBranchModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Edit Cabang & Titik Koordinat GPS</span>
+                </h3>
+                <button type="button" onclick="closeEditBranchModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedBranch(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="editBranchId">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Cabang / Outlet</label>
+                    <input type="text" id="editBranchName" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                </div>
+                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-700">Ambil Ulang Titik GPS / Google Maps</span>
+                        <button type="button" onclick="grabCurrentGpsForEditBranch()" class="py-1.5 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1">
+                            <i data-lucide="locate-fixed" class="w-3 h-3"></i> GPS Saat Ini
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="editBranchMapsInput" placeholder="Tempel Link Google Maps / koordinat baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                        <button type="button" onclick="extractCoordsForEditBranch()" class="py-2 px-3 bg-slate-800 text-white text-xs font-semibold rounded-xl">Ekstrak</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Latitude</label>
+                        <input type="number" step="any" id="editBranchLat" required class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Longitude</label>
+                        <input type="number" step="any" id="editBranchLng" required class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Radius (m)</label>
+                        <input type="number" min="5" id="editBranchRadius" required class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200">
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditBranchModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl">Batal</button>
+                    <button type="submit" class="py-2.5 px-5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ========================================== -->
@@ -2572,17 +2631,110 @@ function jsonRes(obj) {
 
         function renderBranchList() {
             document.getElementById('branchListContainer').innerHTML = settings.branches.map((b, idx) => `
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
                         <p class="font-bold text-slate-800">${b.name}</p>
                         <p class="text-slate-500 font-mono">Lat: ${b.lat}, Lng: ${b.lng} • Radius: ${b.radius}m</p>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5">
                         <a href="https://maps.google.com/?q=${b.lat},${b.lng}" target="_blank" rel="noopener" class="text-indigo-600 font-semibold hover:underline">Lihat Maps</a>
+                        <button type="button" onclick="openEditBranchModal('${b.id}')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold rounded-lg transition">Edit</button>
                         ${settings.branches.length > 1 ? `<button type="button" onclick="removeBranch(${idx})" class="text-rose-600 font-semibold hover:underline">Hapus</button>` : ''}
                     </div>
                 </div>
             `).join('');
+        }
+
+        function openEditBranchModal(branchId) {
+            const branch = (settings.branches || []).find(b => b.id === branchId);
+            if (!branch) return;
+            document.getElementById('editBranchId').value = branch.id;
+            document.getElementById('editBranchName').value = branch.name;
+            document.getElementById('editBranchLat').value = branch.lat;
+            document.getElementById('editBranchLng').value = branch.lng;
+            document.getElementById('editBranchRadius').value = branch.radius || 50;
+            document.getElementById('editBranchMapsInput').value = '';
+            document.getElementById('editBranchModal').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeEditBranchModal() {
+            document.getElementById('editBranchModal').classList.add('hidden');
+        }
+
+        function grabCurrentGpsForEditBranch() {
+            if (!navigator.geolocation) {
+                showToast('Browser tidak mendukung GPS langsung.', 'warning');
+                return;
+            }
+            showToast('Mengambil titik GPS lokasi Anda saat ini...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    document.getElementById('editBranchLat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('editBranchLng').value = pos.coords.longitude.toFixed(6);
+                    showToast('Koordinat GPS berhasil diperbarui!', 'success');
+                },
+                () => showToast('Gagal mengambil GPS. Pastikan izin lokasi diaktifkan.', 'error'),
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function extractCoordsForEditBranch() {
+            const raw = document.getElementById('editBranchMapsInput').value.trim();
+            if (!raw) {
+                showToast('Tempel tautan Google Maps atau angka koordinat terlebih dahulu.', 'warning');
+                return;
+            }
+            const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const qMatch = raw.match(/[?&](?:q|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const plainMatch = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+            const match = atMatch || qMatch || plainMatch;
+            if (match) {
+                document.getElementById('editBranchLat').value = parseFloat(match[1]).toFixed(6);
+                document.getElementById('editBranchLng').value = parseFloat(match[2]).toFixed(6);
+                showToast('Koordinat berhasil diekstrak dari Google Maps!', 'success');
+            } else {
+                showToast('Format link tidak terbaca. Salin angka koordinat dari Google Maps.', 'warning');
+            }
+        }
+
+        function saveEditedBranch(e) {
+            e.preventDefault();
+            const id = document.getElementById('editBranchId').value;
+            const branch = (settings.branches || []).find(b => b.id === id);
+            if (!branch) return;
+
+            const oldName = branch.name;
+            const newName = document.getElementById('editBranchName').value.trim();
+            const newLat = parseFloat(document.getElementById('editBranchLat').value);
+            const newLng = parseFloat(document.getElementById('editBranchLng').value);
+            const newRadius = parseInt(document.getElementById('editBranchRadius').value) || 50;
+
+            if (!newName || isNaN(newLat) || isNaN(newLng)) {
+                showToast('Lengkapi nama cabang, latitude, dan longitude.', 'warning');
+                return;
+            }
+
+            branch.name = newName;
+            branch.lat = newLat;
+            branch.lng = newLng;
+            branch.radius = newRadius;
+
+            if (oldName !== newName) {
+                employees.forEach(emp => {
+                    if (emp.branch === oldName) emp.branch = newName;
+                });
+                localStorage.setItem('hris_employees', JSON.stringify(employees));
+            }
+
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            closeEditBranchModal();
+            renderBranchList();
+            populateDropdowns();
+            pushSettingsToSheets(false);
+            if (!settings.gasUrl) {
+                showToast('Data cabang berhasil diperbarui!', 'success');
+            }
         }
 
         function addBranch() {

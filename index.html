@@ -976,7 +976,379 @@ function jsonRes(obj) {
         let capturedPhotoDataUrl = '';
         let attendanceChartInstance = null;
         let kpiChartInstance = null;
-// ... existing code ... -->
+
+        // --- 2. INISIALISASI & UTILITY ---
+        window.onload = function () {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            const gasTextarea = document.getElementById('gasCodeTextarea');
+            if (gasTextarea) gasTextarea.value = GAS_SCRIPT_TEMPLATE;
+
+            // Cek parameter URL ?gas=...
+            const params = new URLSearchParams(window.location.search);
+            const urlGas = params.get('gas');
+            if (urlGas) {
+                settings.gasUrl = urlGas.trim();
+                localStorage.setItem('hris_settings', JSON.stringify(settings));
+            }
+
+            const loginGasInput = document.getElementById('loginGasUrl');
+            if (loginGasInput && settings.gasUrl) {
+                loginGasInput.value = settings.gasUrl;
+            }
+
+            applyBrandingUI();
+            startLiveClock();
+
+            if (settings.gasUrl) {
+                syncFromSheetsAtLogin(true);
+            }
+
+            const savedSession = sessionStorage.getItem('hris_active_user');
+            if (savedSession) {
+                try {
+                    currentUser = JSON.parse(savedSession);
+                    enterApp();
+                } catch (e) {
+                    sessionStorage.removeItem('hris_active_user');
+                }
+            }
+        };
+
+        function startLiveClock() {
+            const update = () => {
+                const now = new Date();
+                const el = document.getElementById('liveClock');
+                if (el) {
+                    el.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' • ' + now.toLocaleTimeString('id-ID');
+                }
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-1');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function applyBrandingUI() {
+            const logo = settings.storeLogo || 'https://placehold.co/120x120/4f46e5/ffffff?text=TOKO';
+            const name = settings.storeName || 'Toko Serba Ada';
+            ['loginLogoImg', 'sidebarLogo'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = logo;
+            });
+            ['loginStoreName', 'sidebarStoreName'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = name;
+            });
+
+            const badge = document.getElementById('sheetConnectionBadge');
+            if (badge) {
+                if (settings.gasUrl) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Google Sheets';
+                } else {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)';
+                }
+            }
+        }
+
+        // --- 3. LOGIN, ROLE & SINKRONISASI SHEETS ---
+        function selectLoginMode(mode) {
+            selectedLoginMode = mode;
+            document.querySelectorAll('.login-mode-btn').forEach(btn => {
+                btn.className = 'login-mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+            });
+            const activeBtn = document.getElementById('modeBtn-' + mode);
+            if (activeBtn) {
+                activeBtn.className = 'login-mode-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+            }
+            const label = document.getElementById('loginSubmitLabel');
+            if (label) {
+                label.textContent = mode === 'admin' ? 'Masuk sebagai Admin' : 'Masuk sebagai Karyawan';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            const user = employees.find(emp =>
+                emp.username.toLowerCase() === username &&
+                String(emp.password) === password &&
+                (emp.status || 'Aktif').toLowerCase() === 'aktif'
+            );
+
+            if (!user) {
+                showToast('Username atau PIN/Password salah, atau akun nonaktif.', 'error');
+                return;
+            }
+            if (selectedLoginMode === 'admin' && user.systemRole !== 'admin') {
+                showToast('Akun ini terdaftar sebagai Karyawan. Silakan pilih mode Akun Karyawan.', 'warning');
+                return;
+            }
+            if (selectedLoginMode === 'staff' && user.systemRole === 'admin') {
+                showToast('Akun ini terdaftar sebagai Admin. Silakan pilih mode Akun Admin.', 'warning');
+                return;
+            }
+
+            currentUser = user;
+            sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
+            enterApp();
+            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
+        }
+
+        function toggleGasLoginPanel() {
+            const panel = document.getElementById('gasLoginPanel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function autoSaveGasUrl(val) {
+            settings.gasUrl = (val || '').trim();
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            applyBrandingUI();
+        }
+
+        async function syncFromSheetsAtLogin(silent = false) {
+            const url = (document.getElementById('loginGasUrl')?.value || settings.gasUrl || '').trim();
+            if (!url) {
+                if (!silent) showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
+                return;
+            }
+            settings.gasUrl = url;
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+
+            const statusEl = document.getElementById('gasAutoStatusText');
+            if (statusEl) statusEl.textContent = 'Menarik data akun dari Google Spreadsheet...';
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data && data.status === 'success' && Array.isArray(data.employees) && data.employees.length > 0) {
+                    employees = data.employees;
+                    localStorage.setItem('hris_employees', JSON.stringify(employees));
+                    if (statusEl) statusEl.textContent = `✓ Tersinkron (${employees.length} akun termuat dari Spreadsheet).`;
+                    if (!silent) showToast(`Berhasil menarik ${employees.length} akun dari Spreadsheet!`, 'success');
+                } else if (!silent) {
+                    showToast('Terhubung, namun belum ada data akun baru di tab Akun_Karyawan.', 'info');
+                }
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal terhubung otomatis (gunakan akun tersimpan di perangkat).';
+                if (!silent) showToast('Gagal menarik data dari Spreadsheet. Periksa URL atau izin deployment.', 'error');
+            }
+        }
+
+        function copyShareableLoginLink() {
+            const url = (settings.gasUrl || '').trim();
+            if (!url) {
+                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
+                return;
+            }
+            const baseUrl = window.location.href.split('?')[0];
+            const shareLink = `${baseUrl}?gas=${encodeURIComponent(url)}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareLink;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link Login Auto-Connect disalin! Bagikan ke karyawan.', 'success');
+        }
+
+        // --- 4. NAVIGASI & KONTROL HAK AKSES ---
+        function enterApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            const mainApp = document.getElementById('mainAppContainer');
+            mainApp.classList.remove('hidden');
+            mainApp.classList.add('flex');
+
+            const isAdmin = currentUser.systemRole === 'admin';
+            document.getElementById('loggedUserBadge').textContent = `${isAdmin ? 'Admin' : 'Staff'} • ${currentUser.name}`;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const roles = (btn.dataset.roles || '').split(',');
+                if (roles.includes(currentUser.systemRole)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+                if (isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            document.querySelectorAll('[data-staff-only="true"]').forEach(el => {
+                if (!isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            const calWrapper = document.getElementById('calendarCardWrapper');
+            if (calWrapper) {
+                calWrapper.className = isAdmin
+                    ? 'lg:col-span-12 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4'
+                    : 'lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4';
+            }
+
+            document.getElementById('navDashboardLabel').textContent = isAdmin ? 'Statistik & Laporan' : 'Riwayat Absensi Saya';
+            document.getElementById('navCutiLabel').textContent = isAdmin ? 'Persetujuan Cuti & Kalender' : 'Cuti & Kalender Kerja';
+            document.getElementById('navPayrollLabel').textContent = isAdmin ? 'Penggajian & Slip Gaji' : 'Estimasi & Slip Gaji';
+
+            populateDropdowns();
+            applyBrandingUI();
+
+            if (isAdmin) {
+                loadSettingsForm();
+                switchTab('dashboard');
+            } else {
+                document.getElementById('absenEmployeeDisplay').value = `${currentUser.name} (${currentUser.position})`;
+                switchTab('absensi');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function logoutUser() {
+            stopCameraStream();
+            currentUser = null;
+            sessionStorage.removeItem('hris_active_user');
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('mainAppContainer').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('flex');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.getElementById('navMenu');
+            const footer = document.getElementById('sidebarFooter');
+            if (nav) {
+                nav.classList.toggle('hidden');
+                nav.classList.toggle('flex');
+            }
+            if (footer) {
+                footer.classList.toggle('hidden');
+                footer.classList.toggle('flex');
+            }
+        }
+
+        function switchTab(tabId) {
+            if (tabId !== 'absensi') {
+                stopCameraStream();
+            }
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById('tab-' + tabId);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm';
+                } else if (!btn.classList.contains('hidden')) {
+                    btn.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all';
+                }
+            });
+
+            const titles = {
+                absensi: 'Absensi Kamera & GPS',
+                dashboard: currentUser?.systemRole === 'admin' ? 'Statistik & Laporan Kehadiran' : 'Riwayat Absensi Saya',
+                cuti: 'Cuti & Kalender Jadwal Kerja',
+                kinerja: 'Manajemen Akun & Kinerja KPI',
+                payroll: 'Penggajian & Slip Gaji',
+                profil_staff: 'Profil & Informasi Aplikasi',
+                pengaturan: 'Pengaturan Admin Toko'
+            };
+            document.getElementById('pageTitle').textContent = titles[tabId] || 'HRIS Toko';
+
+            if (tabId === 'absensi') {
+                resetCameraView();
+                detectLocation();
+            } else if (tabId === 'dashboard') {
+                renderDashboard();
+            } else if (tabId === 'cuti') {
+                renderLeaveAndCalendar();
+            } else if (tabId === 'kinerja') {
+                renderEmployeeAndKpi();
+            } else if (tabId === 'payroll') {
+                renderPayroll();
+            } else if (tabId === 'profil_staff') {
+                renderStaffProfile();
+            } else if (tabId === 'pengaturan') {
+                loadSettingsForm();
+            }
+
+            // Tutup menu mobile otomatis setelah klik tab
+            const nav = document.getElementById('navMenu');
+            if (window.innerWidth < 768 && nav && !nav.classList.contains('hidden')) {
+                toggleMobileMenu();
+            }
+        }
+
+        function populateDropdowns() {
+            const branches = settings.branches || [];
+            const branchOptions = branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+            const branchNameOptions = branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+
+            const absenBranchSel = document.getElementById('absenBranchSelect');
+            if (absenBranchSel) {
+                absenBranchSel.innerHTML = branchOptions;
+                if (currentUser && currentUser.branch) {
+                    const matched = branches.find(b => b.name === currentUser.branch);
+                    if (matched) absenBranchSel.value = matched.id;
+                }
+            }
+
+            const newEmpBranch = document.getElementById('newEmpBranch');
+            if (newEmpBranch) newEmpBranch.innerHTML = branchNameOptions;
+
+            const positions = (settings.positions || 'Staff Toko').split(',').map(p => p.trim()).filter(Boolean);
+            const newEmpPos = document.getElementById('newEmpPosition');
+            if (newEmpPos) newEmpPos.innerHTML = positions.map(p => `<option value="${p}">${p}</option>`).join('');
+
+            const shifts = settings.shiftSchedules || [];
+            const shiftOptions = shifts.map(s => `<option value="${s.name}">${s.name} (${s.start} - ${s.end})</option>`).join('');
+            const absenShiftSel = document.getElementById('absenShiftSelect');
+            if (absenShiftSel) {
+                absenShiftSel.innerHTML = shiftOptions;
+                if (currentUser && currentUser.shift) absenShiftSel.value = currentUser.shift;
+            }
+            const newEmpShift = document.getElementById('newEmpShift');
+            if (newEmpShift) newEmpShift.innerHTML = shiftOptions;
+        }
+
+        function getSelectedBranch() {
+            const id = document.getElementById('absenBranchSelect')?.value;
+            return (settings.branches || []).find(b => b.id === id) || settings.branches[0] || { name: 'Cabang Pusat', lat: -6.2, lng: 106.816666, radius: 50 };
+        }
+
+        function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return Math.round(R * c);
+        }
+
+        // --- 5. LOGIKA GPS & KAMERA ON-DEMAND ---
         function detectLocation() {
             const banner = document.getElementById('radiusAlertBanner');
             const startBtn = document.getElementById('startCameraBtn');

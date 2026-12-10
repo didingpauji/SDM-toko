@@ -65,7 +65,7 @@
                     </div>
                 </div>
 
-                <!-- Langkah 1: Sinkronisasi Google Spreadsheet (Muncul di Awal Tampilan) -->
+                <!-- Langkah 1: Sinkronisasi Google Spreadsheet -->
                 <div id="stepSyncBox" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -87,12 +87,12 @@
                             <i data-lucide="share-2" class="w-4 h-4"></i>
                         </button>
                     </div>
-                    <p id="gasAutoStatusText" class="text-[11px] text-slate-500">Klik tombol hijau di atas untuk memuat data akun dari Spreadsheet sebelum masuk.</p>
+                    <p id="gasAutoStatusText" class="text-[11px] text-slate-500">Klik tombol hijau di atas untuk memuat data akun & cabang dari Spreadsheet sebelum masuk.</p>
                 </div>
 
-                <!-- Langkah 2: Pilihan Mode Masuk, Buat Akun Admin & Form Login (Muncul Setelah Sinkron Sukses) -->
+                <!-- Langkah 2: Pilihan Mode Masuk, Buat Akun Admin & Form Login -->
                 <div id="loginFormContainer" class="hidden space-y-5 pt-2 border-t border-slate-100">
-                    <!-- Kotak Salin Link Auto-Connect Karyawan (Muncul setelah Akun Admin selesai dibuat) -->
+                    <!-- Kotak Salin Link Auto-Connect Karyawan -->
                     <div id="adminCreatedShareBox" class="hidden p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
@@ -107,7 +107,7 @@
                         </button>
                     </div>
 
-                    <!-- Tombol Buat Akun Admin (Muncul setelah sinkron sukses) -->
+                    <!-- Tombol Buat Akun Admin -->
                     <div id="adminRegisterBox" class="p-3.5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-indigo-950">Belum punya akun Admin?</span>
@@ -117,7 +117,6 @@
                             </button>
                         </div>
 
-                        <!-- Form Buat Akun Admin -->
                         <form id="registerAdminForm" onsubmit="handleRegisterAdmin(event)" class="hidden space-y-3 pt-2 border-t border-indigo-200/70">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Lengkap Admin / Pemilik</label>
@@ -158,7 +157,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
                             <div class="relative">
                                 <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-                                <input type="text" id="loginUsername" required placeholder="Masukkan username (misal: admin / budi)" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <input type="text" id="loginUsername" required placeholder="Masukkan username" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                             </div>
                         </div>
                         <div>
@@ -200,7 +199,7 @@
                     </button>
                 </div>
 
-                <!-- Navigation Menu (Difilter otomatis sesuai Role Admin / Staff) -->
+                <!-- Navigation Menu -->
                 <nav id="navMenu" class="hidden md:flex flex-col p-3 space-y-1">
                     <button onclick="switchTab('absensi')" data-tab="absensi" data-roles="staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
                         <i data-lucide="camera" class="w-4 h-4"></i>
@@ -256,8 +255,12 @@
                     <p id="liveClock" class="text-xs text-slate-500 mt-0.5">Memuat waktu...</p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" id="btnRefreshSyncApp" onclick="refreshSyncInsideApp()" class="py-1.5 px-3 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-full text-xs font-semibold flex items-center gap-1.5 transition" title="Tarik data cabang & akun terbaru dari Spreadsheet">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Sinkron Ulang</span>
+                    </button>
                     <span id="sheetConnectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal
                     </span>
                 </div>
             </header>
@@ -363,7 +366,6 @@
             <!-- TAB 2: STATISTIK & LAPORAN ABSENSI         -->
             <!-- ========================================== -->
             <section id="tab-dashboard" class="tab-content hidden space-y-6">
-                <!-- Kartu Ringkasan KPI -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-xs font-medium text-slate-500">Total Log Kehadiran</p>
@@ -634,19 +636,19 @@
 
                     <!-- Navigasi Sub-Tab 13 Pengaturan -->
                     <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                        <button type="button" onclick="switchSettingSubTab('profil')" class="set-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">1. Profil Toko</button>
-                        <button type="button" onclick="switchSettingSubTab('departemen')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Departemen</button>
-                        <button type="button" onclick="switchSettingSubTab('posisi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Posisi/Jabatan</button>
-                        <button type="button" onclick="switchSettingSubTab('jam_kerja')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Jam Kerja</button>
-                        <button type="button" onclick="switchSettingSubTab('lokasi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Lokasi & Cabang</button>
-                        <button type="button" onclick="switchSettingSubTab('toleransi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">6. Toleransi Telat</button>
-                        <button type="button" onclick="switchSettingSubTab('lembur')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">7. Lembur</button>
-                        <button type="button" onclick="switchSettingSubTab('shift')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">8. Shift Absen</button>
-                        <button type="button" onclick="switchSettingSubTab('cuti_set')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">9. Aturan Cuti</button>
-                        <button type="button" onclick="switchSettingSubTab('tutup_gaji')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">10. Tutup Gaji</button>
-                        <button type="button" onclick="switchSettingSubTab('penghasilan')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">11. Penghasilan</button>
-                        <button type="button" onclick="switchSettingSubTab('potongan')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">12. Potongan</button>
-                        <button type="button" onclick="switchSettingSubTab('tentang')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">13. Tentang & Sheets</button>
+                        <button type="button" data-subtab="profil" onclick="switchSettingSubTab('profil', this)" class="set-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">1. Profil Toko</button>
+                        <button type="button" data-subtab="departemen" onclick="switchSettingSubTab('departemen', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Departemen</button>
+                        <button type="button" data-subtab="posisi" onclick="switchSettingSubTab('posisi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Posisi/Jabatan</button>
+                        <button type="button" data-subtab="jam_kerja" onclick="switchSettingSubTab('jam_kerja', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Jam Kerja</button>
+                        <button type="button" data-subtab="lokasi" onclick="switchSettingSubTab('lokasi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Lokasi & Cabang</button>
+                        <button type="button" data-subtab="toleransi" onclick="switchSettingSubTab('toleransi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">6. Toleransi Telat</button>
+                        <button type="button" data-subtab="lembur" onclick="switchSettingSubTab('lembur', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">7. Lembur</button>
+                        <button type="button" data-subtab="shift" onclick="switchSettingSubTab('shift', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">8. Shift Absen</button>
+                        <button type="button" data-subtab="cuti_set" onclick="switchSettingSubTab('cuti_set', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">9. Aturan Cuti</button>
+                        <button type="button" data-subtab="tutup_gaji" onclick="switchSettingSubTab('tutup_gaji', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">10. Tutup Gaji</button>
+                        <button type="button" data-subtab="penghasilan" onclick="switchSettingSubTab('penghasilan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">11. Penghasilan</button>
+                        <button type="button" data-subtab="potongan" onclick="switchSettingSubTab('potongan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">12. Potongan</button>
+                        <button type="button" data-subtab="tentang" onclick="switchSettingSubTab('tentang', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">13. Tentang & Sheets</button>
                     </div>
 
                     <!-- Konten Sub-Tab Pengaturan -->
@@ -829,13 +831,87 @@
                             <p class="text-[11px] text-slate-500 mt-1.5">Bagikan link hasil tombol di atas ke grup WhatsApp karyawan agar HP karyawan langsung terhubung ke Spreadsheet tanpa input URL manual.</p>
                         </div>
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                            <p class="font-bold text-slate-800">Sistem HRIS & Absensi Toko v2.5</p>
-                            <p>Terintegrasi dengan Google Spreadsheet 5-Tab & Google Drive Photo Watermark.</p>
+                            <p class="font-bold text-slate-800">Sistem HRIS & Absensi Toko v2.6</p>
+                            <p>Terintegrasi penuh dengan Google Spreadsheet 5-Tab (Sinkron Akun, Cabang GPS, Shift & Pengaturan) + Google Drive Photo Watermark.</p>
                         </div>
                     </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL EDIT INFORMASI KARYAWAN (ADMIN)      -->
+    <!-- ========================================== -->
+    <div id="editEmployeeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Edit Informasi Karyawan</span>
+                </h3>
+                <button type="button" onclick="closeEditEmployeeModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedEmployee(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="editEmpId">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="editEmpName" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Username Login</label>
+                        <input type="text" id="editEmpUser" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">PIN / Password</label>
+                        <input type="text" id="editEmpPin" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Role Akses</label>
+                        <select id="editEmpRole" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white">
+                            <option value="staff">Staff / Karyawan</option>
+                            <option value="admin">Admin Toko</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Status Akun</label>
+                        <select id="editEmpStatus" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Posisi / Jabatan</label>
+                        <select id="editEmpPosition" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Cabang Penempatan</label>
+                        <select id="editEmpBranch" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Shift Kerja</label>
+                        <select id="editEmpShift" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Gaji Pokok (Rp)</label>
+                        <input type="number" id="editEmpSalary" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditEmployeeModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl">Batal</button>
+                    <button type="submit" class="py-2.5 px-5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ========================================== -->
@@ -870,12 +946,12 @@
     <div id="gasModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-bold text-slate-800 text-sm">Kode Google Apps Script (5 Tab + Google Drive Foto)</h3>
+                <h3 class="font-bold text-slate-800 text-sm">Kode Google Apps Script (5 Tab + Sinkron Cabang & Drive Foto)</h3>
                 <button type="button" onclick="closeGasModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-600">Salin skrip di bawah ini ke <strong>Ekstensi > Apps Script</strong> di Google Spreadsheet Anda, lalu klik <strong>Terapkan > Deployment baru > Web app (Anyone)</strong>.</p>
+            <p class="text-xs text-slate-600">Salin skrip di bawah ini ke <strong>Ekstensi > Apps Script</strong> di Google Spreadsheet Anda, lalu klik <strong>Terapkan > Deployment baru (atau Kelola deployment > Edit > Version: New version) > Web app (Anyone)</strong>.</p>
             <textarea id="gasCodeTextarea" readonly class="w-full flex-1 min-h-[240px] p-3 font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl border border-slate-700"></textarea>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="copyGasCode()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
@@ -890,7 +966,6 @@
     <!-- ========================================== -->
     <script>
         // --- 1. STATE & DEFAULT CONFIGURATION ---
-        // Tempelkan URL /exec Anda di bawah ini jika ingin tertanam permanen di dalam file HTML:
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzxg5Xh56BNASx-2dnwo97Oo1b1AzCC6zdu2eSCh_2qG88qS8r_B2VPdwPXj5IfVCBWZA/exec';
 
         const DEFAULT_SETTINGS = {
@@ -946,7 +1021,7 @@ const FOLDER_NAMA = 'Foto_Absensi_HRIS_Toko';
 
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status']);
+  const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status', 'Shift']);
   const rows = sheetAkun.getDataRange().getValues();
   const employees = [];
   for (let i = 1; i < rows.length; i++) {
@@ -961,11 +1036,25 @@ function doGet(e) {
       branch: String(rows[i][6] || 'Cabang Pusat'),
       salary: Number(rows[i][7]) || 3000000,
       taskScore: 90,
-      status: String(rows[i][8] || 'Aktif')
+      status: String(rows[i][8] || 'Aktif'),
+      shift: String(rows[i][9] || 'Shift Pagi')
     });
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'success', employees: employees }))
-    .setMimeType(ContentService.MimeType.JSON);
+
+  let remoteSettings = null;
+  const sheetSet = getOrCreateSheet(ss, 'Pengaturan_Toko', ['Parameter', 'Nilai', 'Keterangan']);
+  const setRows = sheetSet.getDataRange().getValues();
+  for (let j = 1; j < setRows.length; j++) {
+    if (String(setRows[j][0]).trim() === 'JSON_SETTINGS' && setRows[j][1]) {
+      try { remoteSettings = JSON.parse(String(setRows[j][1])); } catch (err) {}
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'success',
+    employees: employees,
+    settings: remoteSettings
+  })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -987,12 +1076,54 @@ function doPost(e) {
     }
 
     if (data.action === 'add_employee') {
-      const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status']);
+      const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status', 'Shift']);
       sheetAkun.appendRow([
         data.id, data.username, data.password, data.name,
         data.systemRole === 'admin' ? 'Admin' : 'Staff',
-        data.position, data.branch, data.salary, data.status
+        data.position, data.branch, data.salary, data.status, data.shift || 'Shift Pagi'
       ]);
+      return jsonRes({ status: 'success' });
+    }
+
+    if (data.action === 'update_employee') {
+      const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status', 'Shift']);
+      const rows = sheetAkun.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(data.id) || String(rows[i][1]).toLowerCase() === String(data.oldUsername || data.username).toLowerCase()) {
+          sheetAkun.getRange(i + 1, 1, 1, 10).setValues([[
+            data.id, data.username, data.password, data.name,
+            data.systemRole === 'admin' ? 'Admin' : 'Staff',
+            data.position, data.branch, data.salary, data.status, data.shift || 'Shift Pagi'
+          ]]);
+          return jsonRes({ status: 'success' });
+        }
+      }
+      sheetAkun.appendRow([
+        data.id, data.username, data.password, data.name,
+        data.systemRole === 'admin' ? 'Admin' : 'Staff',
+        data.position, data.branch, data.salary, data.status, data.shift || 'Shift Pagi'
+      ]);
+      return jsonRes({ status: 'success' });
+    }
+
+    if (data.action === 'save_settings' && data.settings) {
+      const sheetSet = getOrCreateSheet(ss, 'Pengaturan_Toko', ['Parameter', 'Nilai', 'Keterangan']);
+      const setRows = sheetSet.getDataRange().getValues();
+      const cleanSettings = Object.assign({}, data.settings);
+      if (cleanSettings.storeLogo && cleanSettings.storeLogo.length > 30000) {
+        cleanSettings.storeLogo = '';
+      }
+      let updated = false;
+      for (let j = 1; j < setRows.length; j++) {
+        if (String(setRows[j][0]).trim() === 'JSON_SETTINGS') {
+          sheetSet.getRange(j + 1, 2).setValue(JSON.stringify(cleanSettings));
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        sheetSet.appendRow(['JSON_SETTINGS', JSON.stringify(cleanSettings), 'Sinkronisasi Cabang, Shift & Pengaturan Aplikasi']);
+      }
       return jsonRes({ status: 'success' });
     }
 
@@ -1057,7 +1188,6 @@ function jsonRes(obj) {
             const gasTextarea = document.getElementById('gasCodeTextarea');
             if (gasTextarea) gasTextarea.value = GAS_SCRIPT_TEMPLATE;
 
-            // Cek parameter URL ?gas=... & ?role=staff
             const params = new URLSearchParams(window.location.search);
             const urlGas = params.get('gas');
             const urlRole = params.get('role');
@@ -1088,6 +1218,9 @@ function jsonRes(obj) {
                     currentUser = JSON.parse(savedSession);
                     unlockLoginButtons();
                     enterApp();
+                    if (settings.gasUrl) {
+                        syncFromSheetsAtLogin(true);
+                    }
                 } catch (e) {
                     sessionStorage.removeItem('hris_active_user');
                 }
@@ -1144,7 +1277,7 @@ function jsonRes(obj) {
                     badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Google Sheets';
                 } else {
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal';
                 }
             }
         }
@@ -1164,7 +1297,6 @@ function jsonRes(obj) {
                 label.textContent = mode === 'admin' ? 'Masuk sebagai Admin' : 'Masuk sebagai Karyawan';
             }
 
-            // Sembunyikan persiapan spreadsheet, sinkron spreadsheet, dan buat akun saat mode Akun Karyawan dipilih
             const isStaffMode = mode === 'staff';
             ['stepPrepBox', 'stepSyncBox', 'adminRegisterBox', 'adminCreatedShareBox'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1203,11 +1335,6 @@ function jsonRes(obj) {
             sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
             enterApp();
             showToast(`Selamat datang, ${currentUser.name}!`, 'success');
-        }
-
-        function toggleGasLoginPanel() {
-            const panel = document.getElementById('gasLoginPanel');
-            if (panel) panel.classList.toggle('hidden');
         }
 
         function autoSaveGasUrl(val) {
@@ -1302,6 +1429,21 @@ function jsonRes(obj) {
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
+        async function pushSettingsToSheets(silent = true) {
+            if (!settings.gasUrl) return;
+            try {
+                await fetch(settings.gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'save_settings', settings: settings })
+                });
+                if (!silent) showToast('Cabang & pengaturan tersinkron ke Google Sheets!', 'success');
+            } catch (err) {
+                if (!silent) showToast('Pengaturan tersimpan lokal.', 'warning');
+            }
+        }
+
         async function syncFromSheetsAtLogin(silent = false) {
             const inputUrl = document.getElementById('loginGasUrl')?.value.trim();
             const url = inputUrl || settings.gasUrl;
@@ -1325,17 +1467,46 @@ function jsonRes(obj) {
             try {
                 const res = await fetch(url);
                 const data = await res.json();
-                if (data && data.status === 'success' && Array.isArray(data.employees)) {
-                    if (data.employees.length > 0) {
+                if (data && data.status === 'success') {
+                    if (Array.isArray(data.employees) && data.employees.length > 0) {
                         employees = data.employees;
                         localStorage.setItem('hris_employees', JSON.stringify(employees));
                     }
+                    if (data.settings && typeof data.settings === 'object') {
+                        const preservedGasUrl = settings.gasUrl;
+                        settings = { ...settings, ...data.settings, gasUrl: preservedGasUrl };
+                        if (!settings.storeLogo) settings.storeLogo = DEFAULT_SETTINGS.storeLogo;
+                        localStorage.setItem('hris_settings', JSON.stringify(settings));
+                        applyBrandingUI();
+                    }
+                    if (currentUser) {
+                        const updatedSelf = employees.find(e => e.id === currentUser.id || e.username === currentUser.username);
+                        if (updatedSelf) {
+                            currentUser = updatedSelf;
+                            sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
+                            const empDisplay = document.getElementById('absenEmployeeDisplay');
+                            if (empDisplay) {
+                                empDisplay.value = `${currentUser.name} (${currentUser.position} - ${currentUser.branch})`;
+                            }
+                        }
+                        populateDropdowns();
+                        if (!document.getElementById('tab-absensi').classList.contains('hidden')) {
+                            recalculateDistance();
+                        }
+                        if (!document.getElementById('tab-kinerja').classList.contains('hidden')) {
+                            renderEmployeeAndKpi();
+                        }
+                        if (!document.getElementById('tab-pengaturan').classList.contains('hidden')) {
+                            loadSettingsForm();
+                        }
+                    }
                     unlockLoginButtons();
+                    const branchCount = (settings.branches || []).length;
                     if (statusText) {
-                        statusText.textContent = `✓ Sinkron berhasil! ${employees.length} akun termuat dari Spreadsheet.`;
+                        statusText.textContent = `✓ Sinkron berhasil! ${employees.length} akun & ${branchCount} cabang termuat.`;
                         statusText.className = 'text-[11px] font-semibold text-emerald-700';
                     }
-                    if (!silent) showToast(`Sinkron sukses! ${employees.length} akun dimuat.`, 'success');
+                    if (!silent) showToast(`Sinkron sukses! ${employees.length} akun & ${branchCount} cabang dimuat.`, 'success');
                 } else {
                     throw new Error('Format respons tidak sesuai');
                 }
@@ -1345,11 +1516,15 @@ function jsonRes(obj) {
                     statusText.textContent = 'Terhubung ke URL Spreadsheet (menggunakan cache lokal jika offline).';
                     statusText.className = 'text-[11px] text-amber-700';
                 }
-                if (!silent) showToast('Sinkronisasi selesai (memuat data akun yang tersedia).', 'info');
+                if (!silent) showToast('Sinkronisasi selesai (memuat data yang tersedia).', 'info');
             } finally {
                 if (btnIcon) btnIcon.classList.remove('animate-spin');
                 if (btnText) btnText.textContent = 'Sinkronkan Spreadsheet Sekarang';
             }
+        }
+
+        function refreshSyncInsideApp() {
+            syncFromSheetsAtLogin(false);
         }
 
         function enterApp() {
@@ -1473,6 +1648,7 @@ function jsonRes(obj) {
             document.getElementById('pageTitle').textContent = titles[tabId] || 'HRIS Toko';
 
             if (tabId === 'absensi') {
+                populateDropdowns();
                 resetCameraView();
                 detectLocation();
             } else if (tabId === 'dashboard') {
@@ -1480,6 +1656,7 @@ function jsonRes(obj) {
             } else if (tabId === 'cuti') {
                 renderLeaveAndCalendar();
             } else if (tabId === 'kinerja') {
+                populateDropdowns();
                 renderEmployeeAndKpi();
             } else if (tabId === 'payroll') {
                 renderPayroll();
@@ -1489,7 +1666,6 @@ function jsonRes(obj) {
                 loadSettingsForm();
             }
 
-            // Tutup menu mobile otomatis setelah klik tab
             const nav = document.getElementById('navMenu');
             if (window.innerWidth < 768 && nav && !nav.classList.contains('hidden')) {
                 toggleMobileMenu();
@@ -1505,17 +1681,22 @@ function jsonRes(obj) {
             if (absenBranchSel) {
                 absenBranchSel.innerHTML = branchOptions;
                 if (currentUser && currentUser.branch) {
-                    const matched = branches.find(b => b.name === currentUser.branch);
+                    const matched = branches.find(b => b.name.toLowerCase() === currentUser.branch.toLowerCase());
                     if (matched) absenBranchSel.value = matched.id;
                 }
             }
 
             const newEmpBranch = document.getElementById('newEmpBranch');
             if (newEmpBranch) newEmpBranch.innerHTML = branchNameOptions;
+            const editEmpBranch = document.getElementById('editEmpBranch');
+            if (editEmpBranch) editEmpBranch.innerHTML = branchNameOptions;
 
             const positions = (settings.positions || 'Staff Toko').split(',').map(p => p.trim()).filter(Boolean);
+            const posHtml = positions.map(p => `<option value="${p}">${p}</option>`).join('');
             const newEmpPos = document.getElementById('newEmpPosition');
-            if (newEmpPos) newEmpPos.innerHTML = positions.map(p => `<option value="${p}">${p}</option>`).join('');
+            if (newEmpPos) newEmpPos.innerHTML = posHtml;
+            const editEmpPos = document.getElementById('editEmpPosition');
+            if (editEmpPos) editEmpPos.innerHTML = posHtml;
 
             const shifts = settings.shiftSchedules || [];
             const shiftOptions = shifts.map(s => `<option value="${s.name}">${s.name} (${s.start} - ${s.end})</option>`).join('');
@@ -1526,6 +1707,8 @@ function jsonRes(obj) {
             }
             const newEmpShift = document.getElementById('newEmpShift');
             if (newEmpShift) newEmpShift.innerHTML = shiftOptions;
+            const editEmpShift = document.getElementById('editEmpShift');
+            if (editEmpShift) editEmpShift.innerHTML = shiftOptions;
         }
 
         function getSelectedBranch() {
@@ -1701,10 +1884,8 @@ function jsonRes(obj) {
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             ctx.restore();
 
-            // Matikan kamera segera setelah jepret
             stopCameraStream();
 
-            // Stempel Watermark Waktu & Lokasi
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID');
             const timeStr = now.toLocaleTimeString('id-ID');
@@ -1768,7 +1949,6 @@ function jsonRes(obj) {
             const refStartTime = activeShift ? activeShift.start : (settings.startTime || '08:00');
             const refEndTime = activeShift ? activeShift.end : (settings.endTime || '17:00');
 
-            // Hitung keterlambatan jika Masuk (mengikuti Shift & Maksimal Keterlambatan)
             let lateMinutes = 0;
             let overtimeMinutes = 0;
             let status = 'Tepat Waktu';
@@ -1958,7 +2138,10 @@ function jsonRes(obj) {
             const isAdmin = currentUser.systemRole === 'admin';
             const list = isAdmin ? leaveRequests : leaveRequests.filter(r => r.empId === currentUser.id);
             const usedDays = leaveRequests.filter(r => r.empId === currentUser.id && r.status === 'Disetujui').length;
-            document.getElementById('leaveQuotaBadge').textContent = `Sisa Kuota: ${Math.max(0, Number(settings.annualLeave || 12) - usedDays)} Hari`;
+            const quotaEl = document.getElementById('leaveQuotaBadge');
+            if (quotaEl) {
+                quotaEl.textContent = `Sisa Kuota: ${Math.max(0, Number(settings.annualLeave || 12) - usedDays)} Hari`;
+            }
 
             document.getElementById('leaveTableBody').innerHTML = list.map(r => `
                 <tr class="hover:bg-slate-50">
@@ -2011,9 +2194,13 @@ function jsonRes(obj) {
                 const lateCount = empLogs.filter(l => l.lateMinutes > 0).length;
                 const disciplineScore = Math.max(50, 100 - (lateCount * 10));
                 const totalKpi = Math.round((disciplineScore * 0.5) + (Number(emp.taskScore || 85) * 0.5));
+                const isInactive = (emp.status || 'Aktif').toLowerCase() !== 'aktif';
 
-                return `<tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4"><div class="font-bold text-slate-800">${emp.name}</div><div class="text-[11px] text-slate-400">@${emp.username} (${emp.systemRole})</div></td>
+                return `<tr class="hover:bg-slate-50 ${isInactive ? 'opacity-60' : ''}">
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-800">${emp.name} ${isInactive ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700">Nonaktif</span>' : ''}</div>
+                        <div class="text-[11px] text-slate-400">@${emp.username} (${emp.systemRole})</div>
+                    </td>
                     <td class="py-3 px-4"><div>${emp.position}</div><div class="text-[11px] text-slate-400">${emp.branch} • ${emp.shift || 'Shift Pagi'}</div></td>
                     <td class="py-3 px-4 font-semibold">Rp ${Number(emp.salary).toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4">
@@ -2021,10 +2208,85 @@ function jsonRes(obj) {
                     </td>
                     <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full font-bold bg-indigo-50 text-indigo-700">${totalKpi} / 100</span></td>
                     <td class="py-3 px-4">
-                        ${emp.username !== 'admin' ? `<button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button>` : '<span class="text-slate-400">Utama</span>'}
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openEditEmployeeModal('${emp.id}')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition">Edit</button>
+                            ${emp.username !== 'admin' ? `<button type="button" onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button>` : ''}
+                        </div>
                     </td>
                 </tr>`;
             }).join('');
+        }
+
+        function openEditEmployeeModal(empId) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+            populateDropdowns();
+            document.getElementById('editEmpId').value = emp.id;
+            document.getElementById('editEmpName').value = emp.name;
+            document.getElementById('editEmpUser').value = emp.username;
+            document.getElementById('editEmpPin').value = emp.password;
+            document.getElementById('editEmpRole').value = emp.systemRole || 'staff';
+            document.getElementById('editEmpStatus').value = emp.status || 'Aktif';
+            document.getElementById('editEmpPosition').value = emp.position;
+            document.getElementById('editEmpBranch').value = emp.branch;
+            document.getElementById('editEmpShift').value = emp.shift || 'Shift Pagi';
+            document.getElementById('editEmpSalary').value = Number(emp.salary) || 3000000;
+            document.getElementById('editEmployeeModal').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeEditEmployeeModal() {
+            document.getElementById('editEmployeeModal').classList.add('hidden');
+        }
+
+        async function saveEditedEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('editEmpId').value;
+            const emp = employees.find(x => x.id === id);
+            if (!emp) return;
+
+            const oldUsername = emp.username;
+            const newUsername = document.getElementById('editEmpUser').value.trim().toLowerCase();
+            if (employees.some(x => x.id !== id && x.username.toLowerCase() === newUsername)) {
+                showToast('Username sudah dipakai akun lain.', 'error');
+                return;
+            }
+
+            emp.name = document.getElementById('editEmpName').value.trim();
+            emp.username = newUsername;
+            emp.password = document.getElementById('editEmpPin').value.trim();
+            emp.systemRole = document.getElementById('editEmpRole').value;
+            emp.status = document.getElementById('editEmpStatus').value;
+            emp.position = document.getElementById('editEmpPosition').value;
+            emp.branch = document.getElementById('editEmpBranch').value;
+            emp.shift = document.getElementById('editEmpShift').value;
+            emp.salary = Number(document.getElementById('editEmpSalary').value) || 0;
+
+            localStorage.setItem('hris_employees', JSON.stringify(employees));
+            if (currentUser && currentUser.id === emp.id) {
+                currentUser = emp;
+                sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
+                document.getElementById('loggedUserBadge').textContent = `${emp.systemRole === 'admin' ? 'Admin' : 'Staff'} • ${emp.name}`;
+            }
+
+            closeEditEmployeeModal();
+            renderEmployeeAndKpi();
+
+            if (settings.gasUrl) {
+                try {
+                    await fetch(settings.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'update_employee', oldUsername, ...emp })
+                    });
+                    showToast('Data karyawan diperbarui & disinkronkan ke Google Sheets!', 'success');
+                } catch (err) {
+                    showToast('Data karyawan diperbarui secara lokal.', 'warning');
+                }
+            } else {
+                showToast('Data karyawan berhasil diperbarui!', 'success');
+            }
         }
 
         async function addEmployeeAccount(e) {
@@ -2185,7 +2447,7 @@ function jsonRes(obj) {
             }
         }
 
-        function switchSettingSubTab(subId) {
+        function switchSettingSubTab(subId, btnEl) {
             document.querySelectorAll('.set-panel').forEach(p => p.classList.add('hidden'));
             const panel = document.getElementById('set-' + subId);
             if (panel) panel.classList.remove('hidden');
@@ -2194,9 +2456,10 @@ function jsonRes(obj) {
                 btn.classList.remove('bg-indigo-600', 'text-white');
                 btn.classList.add('bg-slate-100', 'text-slate-600');
             });
-            if (event && event.target) {
-                event.target.classList.remove('bg-slate-100', 'text-slate-600');
-                event.target.classList.add('bg-indigo-600', 'text-white');
+            const targetPill = btnEl || document.querySelector(`.set-pill[data-subtab="${subId}"]`);
+            if (targetPill) {
+                targetPill.classList.remove('bg-slate-100', 'text-slate-600');
+                targetPill.classList.add('bg-indigo-600', 'text-white');
             }
         }
 
@@ -2256,6 +2519,7 @@ function jsonRes(obj) {
             document.getElementById('newShiftName').value = '';
             renderShiftScheduleList();
             populateDropdowns();
+            pushSettingsToSheets(true);
             showToast('Shift baru ditambahkan & tersinkron ke absensi!', 'success');
         }
 
@@ -2265,6 +2529,7 @@ function jsonRes(obj) {
             localStorage.setItem('hris_settings', JSON.stringify(settings));
             renderShiftScheduleList();
             populateDropdowns();
+            pushSettingsToSheets(true);
             showToast('Shift dihapus.', 'info');
         }
 
@@ -2291,7 +2556,6 @@ function jsonRes(obj) {
                 showToast('Tempel tautan Google Maps atau angka koordinat terlebih dahulu.', 'warning');
                 return;
             }
-            // Pola @lat,lng atau q=lat,lng atau pasangan desimal lat, lng
             const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
             const qMatch = raw.match(/[?&](?:q|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
             const plainMatch = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
@@ -2332,9 +2596,12 @@ function jsonRes(obj) {
             }
             settings.branches.push({ id: 'BR-' + Date.now(), name, lat, lng, radius });
             localStorage.setItem('hris_settings', JSON.stringify(settings));
+            document.getElementById('newBranchName').value = '';
+            document.getElementById('newBranchLat').value = '';
+            document.getElementById('newBranchLng').value = '';
             renderBranchList();
             populateDropdowns();
-            showToast('Cabang baru ditambahkan!', 'success');
+            pushSettingsToSheets(false);
         }
 
         function removeBranch(idx) {
@@ -2342,6 +2609,8 @@ function jsonRes(obj) {
             localStorage.setItem('hris_settings', JSON.stringify(settings));
             renderBranchList();
             populateDropdowns();
+            pushSettingsToSheets(true);
+            showToast('Cabang dihapus & disinkronkan.', 'info');
         }
 
         function handleLogoUpload(event) {
@@ -2382,7 +2651,10 @@ function jsonRes(obj) {
             localStorage.setItem('hris_settings', JSON.stringify(settings));
             applyBrandingUI();
             populateDropdowns();
-            showToast('Semua pengaturan berhasil disimpan!', 'success');
+            pushSettingsToSheets(false);
+            if (!settings.gasUrl) {
+                showToast('Semua pengaturan berhasil disimpan!', 'success');
+            }
         }
 
         // --- 11. MODAL SKRIP GAS ---
@@ -2423,6 +2695,7 @@ function jsonRes(obj) {
     <Cell ss:StyleID="Header"><Data ss:Type="String">Cabang</Data></Cell>
     <Cell ss:StyleID="Header"><Data ss:Type="String">Gaji Pokok</Data></Cell>
     <Cell ss:StyleID="Header"><Data ss:Type="String">Status</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Shift</Data></Cell>
    </Row>
    <Row>
     <Cell><Data ss:Type="String">ACC-001</Data></Cell>
@@ -2434,6 +2707,7 @@ function jsonRes(obj) {
     <Cell><Data ss:Type="String">Cabang Pusat</Data></Cell>
     <Cell><Data ss:Type="Number">5000000</Data></Cell>
     <Cell><Data ss:Type="String">Aktif</Data></Cell>
+    <Cell><Data ss:Type="String">Shift Pagi</Data></Cell>
    </Row>
    <Row>
     <Cell><Data ss:Type="String">ACC-002</Data></Cell>
@@ -2445,6 +2719,7 @@ function jsonRes(obj) {
     <Cell><Data ss:Type="String">Cabang Pusat</Data></Cell>
     <Cell><Data ss:Type="Number">3000000</Data></Cell>
     <Cell><Data ss:Type="String">Aktif</Data></Cell>
+    <Cell><Data ss:Type="String">Shift Pagi</Data></Cell>
    </Row>
   </Table>
  </Worksheet>

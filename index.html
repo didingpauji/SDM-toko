@@ -43,6 +43,28 @@
             </div>
 
             <div class="p-6 sm:p-8 space-y-5">
+                <!-- Langkah 0: Download Format Tabel Spreadsheet & Panduan Setup -->
+                <div class="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Persiapan File Google Spreadsheet</span>
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">5 Tab Siap Pakai</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">Belum punya file Spreadsheet-nya? Unduh template 5 tab di bawah ini, lalu unggah ke Google Drive & buka sebagai Google Sheets.</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button type="button" onclick="downloadSpreadsheetTemplate()" class="flex-1 py-2.5 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Format Tabel Spreadsheet</span>
+                        </button>
+                        <button type="button" onclick="openGasModal()" class="py-2.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="code" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>Skrip GAS</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Langkah 1: Sinkronisasi Google Spreadsheet (Muncul di Awal Tampilan) -->
                 <div id="stepSyncBox" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between">
@@ -68,8 +90,41 @@
                     <p id="gasAutoStatusText" class="text-[11px] text-slate-500">Klik tombol hijau di atas untuk memuat data akun dari Spreadsheet sebelum masuk.</p>
                 </div>
 
-                <!-- Langkah 2: Pilihan Mode Masuk & Form Login (Muncul Setelah Sinkron Sukses) -->
+                <!-- Langkah 2: Pilihan Mode Masuk, Buat Akun Admin & Form Login (Muncul Setelah Sinkron Sukses) -->
                 <div id="loginFormContainer" class="hidden space-y-5 pt-2 border-t border-slate-100">
+                    <!-- Tombol Buat Akun Admin (Muncul setelah sinkron sukses) -->
+                    <div class="p-3.5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigo-950">Belum punya akun Admin?</span>
+                            <button type="button" onclick="toggleRegisterAdminForm()" id="btnToggleRegAdmin" class="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition shadow-sm">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>Buat Akun Admin</span>
+                            </button>
+                        </div>
+
+                        <!-- Form Buat Akun Admin -->
+                        <form id="registerAdminForm" onsubmit="handleRegisterAdmin(event)" class="hidden space-y-3 pt-2 border-t border-indigo-200/70">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Lengkap Admin / Pemilik</label>
+                                <input type="text" id="regAdminName" required placeholder="Misal: Ahmad Pemilik Toko" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Username Admin</label>
+                                    <input type="text" id="regAdminUser" required placeholder="Misal: admin" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">PIN / Password</label>
+                                    <input type="text" id="regAdminPin" required placeholder="Misal: 1234" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                            </div>
+                            <button type="submit" id="btnSubmitRegAdmin" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Simpan Akun Admin ke Spreadsheet</span>
+                            </button>
+                        </form>
+                    </div>
+
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">2. Pilih Mode Masuk</label>
                         <div class="grid grid-cols-2 gap-2">
@@ -1135,7 +1190,79 @@ function jsonRes(obj) {
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
                 badge.textContent = '✓ Sinkron Sukses';
             }
+            const hasAdmin = employees.some(e => e.systemRole === 'admin' && (e.status || 'Aktif').toLowerCase() === 'aktif');
+            const regForm = document.getElementById('registerAdminForm');
+            if (regForm && !hasAdmin) {
+                regForm.classList.remove('hidden');
+            }
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleRegisterAdminForm() {
+            const form = document.getElementById('registerAdminForm');
+            if (form) form.classList.toggle('hidden');
+        }
+
+        async function handleRegisterAdmin(e) {
+            e.preventDefault();
+            const name = document.getElementById('regAdminName').value.trim();
+            const username = document.getElementById('regAdminUser').value.trim().toLowerCase();
+            const password = document.getElementById('regAdminPin').value.trim();
+
+            if (!name || !username || !password) {
+                showToast('Lengkapi Nama, Username, dan PIN Admin.', 'warning');
+                return;
+            }
+            if (employees.some(emp => emp.username.toLowerCase() === username)) {
+                showToast('Username sudah digunakan. Pilih username lain.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitRegAdmin');
+            if (btn) btn.disabled = true;
+
+            const defaultBranch = (settings.branches && settings.branches[0]) ? settings.branches[0].name : 'Cabang Pusat';
+            const defaultShift = (settings.shiftSchedules && settings.shiftSchedules[0]) ? settings.shiftSchedules[0].name : 'Shift Pagi';
+
+            const newAdmin = {
+                id: 'ADM-' + Date.now().toString().slice(-4),
+                username: username,
+                password: password,
+                name: name,
+                systemRole: 'admin',
+                position: 'Store Manager',
+                branch: defaultBranch,
+                shift: defaultShift,
+                salary: 5000000,
+                taskScore: 100,
+                status: 'Aktif'
+            };
+
+            employees.push(newAdmin);
+            localStorage.setItem('hris_employees', JSON.stringify(employees));
+
+            if (settings.gasUrl) {
+                try {
+                    await fetch(settings.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'add_employee', ...newAdmin })
+                    });
+                    showToast('Akun Admin dibuat & disimpan ke Google Spreadsheet!', 'success');
+                } catch (err) {
+                    showToast('Akun Admin disimpan lokal (gagal mengirim ke Sheets).', 'warning');
+                }
+            } else {
+                showToast('Akun Admin berhasil dibuat!', 'success');
+            }
+
+            if (btn) btn.disabled = false;
+            e.target.reset();
+            document.getElementById('registerAdminForm').classList.add('hidden');
+            selectLoginMode('admin');
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = password;
         }
 
         async function syncFromSheetsAtLogin(silent = false) {
@@ -2230,6 +2357,143 @@ function jsonRes(obj) {
             ta.select();
             document.execCommand('copy');
             showToast('Kode Google Apps Script disalin ke clipboard!', 'success');
+        }
+
+        function downloadSpreadsheetTemplate() {
+            const xmlTemplate = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#344479" ss:Pattern="Solid"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Akun_Karyawan">
+  <Table>
+   <Row>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">ID Akun</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Username</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">PIN / Password</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nama Lengkap</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Role</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Jabatan</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Cabang</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Gaji Pokok</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Status</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">ACC-001</Data></Cell>
+    <Cell><Data ss:Type="String">admin</Data></Cell>
+    <Cell><Data ss:Type="String">1234</Data></Cell>
+    <Cell><Data ss:Type="String">Pemilik / Admin Toko</Data></Cell>
+    <Cell><Data ss:Type="String">Admin</Data></Cell>
+    <Cell><Data ss:Type="String">Store Manager</Data></Cell>
+    <Cell><Data ss:Type="String">Cabang Pusat</Data></Cell>
+    <Cell><Data ss:Type="Number">5000000</Data></Cell>
+    <Cell><Data ss:Type="String">Aktif</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">ACC-002</Data></Cell>
+    <Cell><Data ss:Type="String">budi</Data></Cell>
+    <Cell><Data ss:Type="String">1234</Data></Cell>
+    <Cell><Data ss:Type="String">Budi Santoso</Data></Cell>
+    <Cell><Data ss:Type="String">Staff</Data></Cell>
+    <Cell><Data ss:Type="String">Kasir &amp; Pramuniaga</Data></Cell>
+    <Cell><Data ss:Type="String">Cabang Pusat</Data></Cell>
+    <Cell><Data ss:Type="Number">3000000</Data></Cell>
+    <Cell><Data ss:Type="String">Aktif</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Log_Absensi">
+  <Table>
+   <Row>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">ID Absen</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Waktu</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Tanggal</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">ID Akun</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nama Karyawan</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Jabatan</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Cabang</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Tipe</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Status Kehadiran</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Keterlambatan (Menit)</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Koordinat GPS</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Jarak dari Toko (m)</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Link Foto Drive</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Statistik_Kinerja">
+  <Table>
+   <Row>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Periode</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">ID Akun</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nama Karyawan</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Cabang</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Total Hadir</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Total Terlambat</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Skor Kedisiplinan (50%)</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Skor Penjualan &amp; Tugas (50%)</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Total Skor KPI</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Predikat Kinerja</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Rekap_Penggajian">
+  <Table>
+   <Row>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Periode</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">ID Akun</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nama Karyawan</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Cabang</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Gaji Pokok</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Hari Hadir</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Uang Makan &amp; Transport</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Upah Lembur</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Potongan Terlambat</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Total Gaji Bersih</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Status Pembayaran</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Pengaturan_Toko">
+  <Table>
+   <Row>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Parameter</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nilai</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Keterangan</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">Nama_Toko</Data></Cell>
+    <Cell><Data ss:Type="String">Toko Serba Ada</Data></Cell>
+    <Cell><Data ss:Type="String">Nama utama toko yang tampil di aplikasi &amp; slip gaji</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">Jam_Masuk</Data></Cell>
+    <Cell><Data ss:Type="String">08:00</Data></Cell>
+    <Cell><Data ss:Type="String">Batas jam masuk standar</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">Radius_Maksimal_Meter</Data></Cell>
+    <Cell><Data ss:Type="Number">50</Data></Cell>
+    <Cell><Data ss:Type="String">Batas jarak GPS absensi dari titik cabang (meter)</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+            const blob = new Blob([xmlTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Template_HRIS_Absensi_Toko_5Tab.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Template 5-Tab Spreadsheet berhasil diunduh!', 'success');
         }
     </script>
 </body>

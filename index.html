@@ -37,20 +37,20 @@
             <div class="p-6 sm:p-8 bg-slate-900 text-white text-center relative overflow-hidden">
                 <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-400/30 flex items-center justify-center mx-auto mb-3 overflow-hidden">
                     <img id="loginLogoImg" src="https://placehold.co/120x120/4f46e5/ffffff?text=TOKO" alt="Logo Toko" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/120x120/4f46e5/ffffff?text=TOKO'">
-                </div>
-                <h1 id="loginStoreName" class="text-xl font-bold tracking-tight">Toko Serba Ada</h1>
-                <p class="text-xs text-slate-400 mt-1">Sistem SDM, Absensi GPS & Penggajian Toko</p>
-            </div>
-
-            <div class="p-6 sm:p-8 space-y-5">
-                <!-- Langkah 0: Download Format Tabel Spreadsheet & Panduan Setup -->
-                <div id="stepPrepBox" class="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-indigo-600"></i>
-                            <span>Persiapan File Google Spreadsheet</span>
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">5 Tab Siap Pakai</span>
+                    <!-- Navigasi Sub-Tab 12 Pengaturan -->
+                    <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                        <button type="button" data-subtab="profil" onclick="switchSettingSubTab('profil', this)" class="set-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">1. Profil Toko</button>
+                        <button type="button" data-subtab="departemen" onclick="switchSettingSubTab('departemen', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Departemen</button>
+                        <button type="button" data-subtab="posisi" onclick="switchSettingSubTab('posisi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Posisi/Jabatan</button>
+                        <button type="button" data-subtab="jam_kerja" onclick="switchSettingSubTab('jam_kerja', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Jam Kerja & Shift</button>
+                        <button type="button" data-subtab="lokasi" onclick="switchSettingSubTab('lokasi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Lokasi & Cabang</button>
+                        <button type="button" data-subtab="toleransi" onclick="switchSettingSubTab('toleransi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">6. Toleransi Telat</button>
+                        <button type="button" data-subtab="lembur" onclick="switchSettingSubTab('lembur', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">7. Lembur</button>
+                        <button type="button" data-subtab="cuti_set" onclick="switchSettingSubTab('cuti_set', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">8. Aturan Cuti</button>
+                        <button type="button" data-subtab="tutup_gaji" onclick="switchSettingSubTab('tutup_gaji', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">9. Tutup Gaji</button>
+                        <button type="button" data-subtab="penghasilan" onclick="switchSettingSubTab('penghasilan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">10. Penghasilan</button>
+                        <button type="button" data-subtab="potongan" onclick="switchSettingSubTab('potongan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">11. Potongan</button>
+                        <button type="button" data-subtab="tentang" onclick="switchSettingSubTab('tentang', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">12. Tentang & Sheets</button>
                     </div>
                     <p class="text-[11px] text-slate-600 leading-relaxed">Belum punya file Spreadsheet-nya? Unduh template 5 tab di bawah ini, lalu unggah ke Google Drive & buka sebagai Google Sheets.</p>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -300,6 +300,8 @@
                         </div>
 
                         <div id="dailyLimitNotice" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"></div>
+
+                        <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Shift Kerja Aktif</label>
                             <select id="absenShiftSelect" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-indigo-50/50 font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                         </div>
@@ -475,17 +477,6 @@
                         <div id="workCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
                         <div id="nationalHolidayListBox" data-admin-only="true" class="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 text-xs space-y-1"></div>
                     </div>
-                            <div class="flex items-center gap-2 text-[11px]">
-                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Hadir</span>
-                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Telat</span>
-                                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">Shift</span>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 pb-1">
-                            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-                        </div>
-                        <div id="workCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
-                    </div>
 
                     <!-- Formulir Pengajuan Cuti / Izin (KHUSUS KARYAWAN) -->
                     <div id="staffLeaveFormCard" data-staff-only="true" class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -658,21 +649,17 @@
                     </div>
                 </div>
             </section>
-                    <!-- Navigasi Sub-Tab Pengaturan -->
-                    <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                        <button type="button" data-subtab="profil" onclick="switchSettingSubTab('profil', this)" class="set-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">1. Profil Toko</button>
-                        <button type="button" data-subtab="departemen" onclick="switchSettingSubTab('departemen', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Departemen</button>
-                        <button type="button" data-subtab="posisi" onclick="switchSettingSubTab('posisi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Posisi/Jabatan</button>
-                        <button type="button" data-subtab="jam_kerja" onclick="switchSettingSubTab('jam_kerja', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Jam Kerja & Shift</button>
-                        <button type="button" data-subtab="lokasi" onclick="switchSettingSubTab('lokasi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Lokasi & Cabang</button>
-                        <button type="button" data-subtab="toleransi" onclick="switchSettingSubTab('toleransi', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">6. Toleransi Telat</button>
-                        <button type="button" data-subtab="lembur" onclick="switchSettingSubTab('lembur', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">7. Lembur</button>
-                        <button type="button" data-subtab="cuti_set" onclick="switchSettingSubTab('cuti_set', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">8. Aturan Cuti</button>
-                        <button type="button" data-subtab="tutup_gaji" onclick="switchSettingSubTab('tutup_gaji', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">9. Tutup Gaji</button>
-                        <button type="button" data-subtab="penghasilan" onclick="switchSettingSubTab('penghasilan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">10. Penghasilan</button>
-                        <button type="button" data-subtab="potongan" onclick="switchSettingSubTab('potongan', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">11. Potongan</button>
-                        <button type="button" data-subtab="tentang" onclick="switchSettingSubTab('tentang', this)" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">12. Tentang & Sheets</button>
-                    </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 5: PENGGAJIAN & SLIP GAJI              -->
+            <!-- ========================================== -->
+            <section id="tab-payroll" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Rekap Penggajian & Slip Gaji Karyawan</h3>
+                            <p class="text-[11px] text-slate-500">Perhitungan otomatis berdasarkan gaji pokok, kehadiran, bonus KPI, dan potongan.</p>
+                        </div>
                         <span id="payrollCutoffBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Tutup Buku: Tanggal 25</span>
                     </div>
                     <div class="overflow-x-auto">
@@ -753,6 +740,24 @@
                     <div id="set-profil" class="set-panel grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Toko / Perusahaan</label>
+                            <input type="text" id="cfgStoreName" placeholder="Nama Toko" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Logo Toko / Unggah Gambar</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="cfgStoreLogo" placeholder="https://..." class="flex-1 px-3.5 py-2.5 text-xs rounded-xl border border-slate-200">
+                                <label class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap">
+                                    Pilih File
+                                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Toko</label>
+                            <input type="text" id="cfgStoreAddress" placeholder="Alamat lengkap toko..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
                     <div id="set-departemen" class="set-panel hidden space-y-4">
                         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                             <label class="block text-xs font-bold text-slate-800">Kelola Daftar Departemen / Bagian</label>
@@ -928,29 +933,6 @@
                         </div>
                     </div>
 
-                    <div id="set-tutup_gaji" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Cut-Off / Tutup Buku Gaji (1-31)</label>
-                            <input type="number" min="1" max="31" id="cfgPayrollCutoff" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
-                        </div>
-                    </div>
-
-                    <div id="set-penghasilan" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Uang Makan & Transport per Kehadiran (Rp)</label>
-                            <input type="number" id="cfgDailyAllowance" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bonus KPI Maksimal (Rp)</label>
-                            <input type="number" id="cfgKpiBonus" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
-                        </div>
-                    </div>
-
-                    <div id="set-potongan" class="set-panel hidden space-y-3">
-                        <label class="block text-xs font-semibold text-slate-700">Kategori Potongan Tambahan (pisahkan dengan koma)</label>
-                        <input type="text" id="cfgDeductions" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
-                    </div>
-
                     <div id="set-tentang" class="set-panel hidden space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (/exec)</label>
@@ -1048,15 +1030,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Departemen</label>
-                        <select id="editEmpDepartment" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white"></select>
+                        <label class="block font-semibold text-slate-700 mb-1">Username Login</label>
+                        <input type="text" id="editEmpUser" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Status Akun</label>
-                        <select id="editEmpStatus" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white">
-                            <option value="Aktif">Aktif</option>
-                            <option value="Nonaktif">Nonaktif</option>
-                        </select>
+                        <label class="block font-semibold text-slate-700 mb-1">PIN / Password</label>
+                        <input type="text" id="editEmpPin" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -1777,7 +1756,7 @@ function jsonRes(obj) {
                             recalculateDistance();
                         }
                         if (!document.getElementById('tab-kinerja').classList.contains('hidden')) {
-                            renderEmployeeAndKpi();
+                            renderKpiManagement();
                         }
                         if (!document.getElementById('tab-pengaturan').classList.contains('hidden')) {
                             loadSettingsForm();
@@ -2003,6 +1982,17 @@ function jsonRes(obj) {
             const kpiEmpSel = document.getElementById('kpiTargetEmpSelect');
             if (kpiEmpSel) {
                 kpiEmpSel.innerHTML = employees.map(e => `<option value="${e.id}">${e.name} (${e.position})</option>`).join('');
+            }
+
+            const shifts = settings.shiftSchedules || DEFAULT_SETTINGS.shiftSchedules;
+            const shiftOptions = shifts.map(s => `<option value="${s.name}">${s.name} (${s.start} - ${s.end})</option>`).join('');
+            const absenShiftSel = document.getElementById('absenShiftSelect');
+            if (absenShiftSel) {
+                absenShiftSel.innerHTML = shiftOptions;
+                if (currentUser && currentUser.shift) {
+                    const matchedShift = shifts.find(s => s.name.toLowerCase() === currentUser.shift.toLowerCase());
+                    if (matchedShift) absenShiftSel.value = matchedShift.name;
+                }
             }
             const newEmpShift = document.getElementById('newEmpShift');
             if (newEmpShift) newEmpShift.innerHTML = shiftOptions;
@@ -2287,6 +2277,12 @@ function jsonRes(obj) {
 
             const refStartTime = activeShift ? activeShift.start : (todaySchedule ? todaySchedule.open : (settings.startTime || '08:00'));
             const refEndTime = activeShift ? activeShift.end : (todaySchedule ? todaySchedule.close : (settings.endTime || '17:00'));
+            let status = 'Tepat Waktu';
+            let lateMinutes = 0;
+            let overtimeMinutes = 0;
+
+            if (type === 'Masuk') {
+                const [sh, sm] = refStartTime.split(':').map(Number);
                 const startTotalMins = sh * 60 + sm;
                 const graceLimit = startTotalMins + Number(settings.graceMinutes || 0);
                 const maxLateLimit = Number(settings.maxLateMinutes || 60);
@@ -2552,7 +2548,75 @@ function jsonRes(obj) {
                     : `<p class="text-amber-800">Tidak ada tanggal merah nasional pada bulan ini. Klik tanggal di atas untuk mengatur libur cabang.</p>`;
             }
 
+            const quotaBadge = document.getElementById('leaveQuotaBadge');
+            if (quotaBadge && !isAdmin) {
+                const approvedDays = leaveRequests.filter(r => r.empId === currentUser.id && r.status === 'Disetujui').length;
+                const remaining = Math.max(0, Number(settings.annualLeave || 12) - approvedDays);
+                quotaBadge.textContent = `Sisa Kuota: ${remaining} Hari`;
+            }
+
             const list = isAdmin ? leaveRequests : leaveRequests.filter(r => r.empId === currentUser.id);
+            const leaveBody = document.getElementById('leaveTableBody');
+            if (leaveBody) {
+                leaveBody.innerHTML = list.map(r => {
+                    const statusColor = r.status === 'Disetujui'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : (r.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800');
+                    const adminAction = isAdmin
+                        ? `<td class="py-3 px-4">
+                            ${r.status === 'Menunggu'
+                                ? `<div class="flex gap-1.5">
+                                    <button type="button" onclick="updateLeaveStatus('${r.id}', 'Disetujui')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-semibold">Setujui</button>
+                                    <button type="button" onclick="updateLeaveStatus('${r.id}', 'Ditolak')" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-semibold">Tolak</button>
+                                   </div>`
+                                : '<span class="text-slate-400">Selesai</span>'}
+                           </td>`
+                        : '';
+                    return `<tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-bold text-slate-800">${r.empName}</td>
+                        <td class="py-3 px-4">${r.type}</td>
+                        <td class="py-3 px-4">${r.start} s/d ${r.end}</td>
+                        <td class="py-3 px-4 text-slate-600">${r.reason}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md font-semibold ${statusColor}">${r.status}</span></td>
+                        ${adminAction}
+                    </tr>`;
+                }).join('') || `<tr><td colspan="${isAdmin ? 6 : 5}" class="py-5 text-center text-slate-400">Belum ada pengajuan cuti atau izin.</td></tr>`;
+            }
+        }
+
+        function submitLeaveRequest(e) {
+            e.preventDefault();
+            const type = document.getElementById('leaveTypeInput').value;
+            const start = document.getElementById('leaveStartInput').value;
+            const end = document.getElementById('leaveEndInput').value;
+            const reason = document.getElementById('leaveReasonInput').value.trim();
+            if (!start || !end || !reason) return;
+
+            leaveRequests.unshift({
+                id: 'LV-' + Date.now().toString().slice(-5),
+                empId: currentUser.id,
+                empName: currentUser.name,
+                type,
+                start,
+                end,
+                reason,
+                status: 'Menunggu'
+            });
+            localStorage.setItem('hris_leaves', JSON.stringify(leaveRequests));
+            e.target.reset();
+            renderLeaveAndCalendar();
+            showToast('Pengajuan cuti/izin berhasil dikirim!', 'success');
+        }
+
+        function updateLeaveStatus(id, newStatus) {
+            const req = leaveRequests.find(r => r.id === id);
+            if (!req) return;
+            req.status = newStatus;
+            localStorage.setItem('hris_leaves', JSON.stringify(leaveRequests));
+            renderLeaveAndCalendar();
+            showToast(`Pengajuan ${req.empName} ${newStatus.toLowerCase()}.`, 'info');
+        }
+
         // --- 8. AKUN & KPI TERPISAH (ADMIN) ---
         function isAdminPosition(posName) {
             const found = (settings.positionsList || []).find(p => p.name.toLowerCase() === String(posName || '').toLowerCase());

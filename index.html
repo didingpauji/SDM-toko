@@ -107,10 +107,10 @@
     <!-- ========================================== -->
     <!-- 2. APLIKASI UTAMA (ADMIN & KARYAWAN)       -->
     <!-- ========================================== -->
-    <div id="mainAppContainer" class="hidden min-h-screen flex-col md:flex-row">
+    <div id="mainAppContainer" class="hidden min-h-screen w-full flex-col md:flex-row md:items-start">
         
         <!-- Sidebar Navigasi -->
-        <aside class="no-print w-full md:w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col justify-between md:min-h-screen sticky top-0 z-40">
+        <aside class="no-print w-full md:w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col justify-between md:h-screen md:sticky md:top-0 z-40">
             <div>
                 <!-- Header Toko di Sidebar -->
                 <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -173,7 +173,7 @@
         </aside>
 
         <!-- Konten Utama -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 w-full space-y-6">
 
             <!-- Top Status Bar -->
             <header class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -216,6 +216,11 @@
                                     <option value="Pulang">Clock-Out (Pulang)</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Shift Kerja Aktif</label>
+                            <select id="absenShiftSelect" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-indigo-50/50 font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                         </div>
 
                         <!-- Status GPS & Radius -->
@@ -371,7 +376,7 @@
             <section id="tab-cuti" class="tab-content hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <!-- Kalender Jadwal Kerja Bulanan -->
-                    <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div id="calendarCardWrapper" class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <div class="flex items-center justify-between">
                             <div>
                                 <h3 class="font-bold text-slate-800 text-sm">Kalender Jadwal Kerja & Kehadiran</h3>
@@ -389,8 +394,8 @@
                         <div id="workCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
                     </div>
 
-                    <!-- Formulir Pengajuan Cuti / Izin -->
-                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <!-- Formulir Pengajuan Cuti / Izin (KHUSUS KARYAWAN) -->
+                    <div id="staffLeaveFormCard" data-staff-only="true" class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 class="font-bold text-slate-800 text-sm">Pengajuan Cuti / Izin / Sakit</h3>
                             <span id="leaveQuotaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Sisa Kuota: 12 Hari</span>
@@ -467,17 +472,18 @@
                         </select>
                         <select id="newEmpPosition" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
                         <select id="newEmpBranch" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
+                        <select id="newEmpShift" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
                         <input type="number" id="newEmpSalary" required placeholder="Gaji Pokok (Rp)" value="3000000" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
-                        <button type="submit" class="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
-                            + Simpan Akun
+                        <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+                            + Simpan Akun & Sinkronkan ke Spreadsheet
                         </button>
                     </form>
                 </div>
 
-                <!-- Tabel Akun & Penilaian KPI -->
+                <!-- Tabel Daftar Karyawan & Penilaian KPI -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
-                        <h3 class="font-bold text-slate-800 text-sm">Daftar Akun & Penilaian Kinerja (KPI)</h3>
+                    <div class="p-4 sm:p-5 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm">Daftar Akun Karyawan & Penilaian Kinerja KPI</h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -614,55 +620,111 @@
                         <input type="text" id="cfgPositions" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
                     </div>
 
-                    <div id="set-jam_kerja" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Masuk Standar</label>
-                            <input type="time" id="cfgStartTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    <div id="set-jam_kerja" class="set-panel hidden space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Masuk Default (Non-Shift)</label>
+                                <input type="time" id="cfgStartTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Pulang Default (Non-Shift)</label>
+                                <input type="time" id="cfgEndTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Pulang Standar</label>
-                            <input type="time" id="cfgEndTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+
+                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">Daftar Shift & Jadwal Jam Kerja (Tersinkron ke Absen Karyawan)</h4>
+                                <p class="text-[11px] text-slate-500">Atur pembagian shift di sini agar otomatis menjadi acuan keterlambatan & pulang karyawan.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input type="text" id="newShiftName" placeholder="Nama Shift (mis: Shift Pagi)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="time" id="newShiftStart" value="08:00" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="time" id="newShiftEnd" value="17:00" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <button type="button" onclick="addShiftSchedule()" class="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">+ Tambah Shift</button>
+                            </div>
+                            <div id="shiftScheduleListContainer" class="space-y-2"></div>
                         </div>
                     </div>
 
                     <div id="set-lokasi" class="set-panel hidden space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                            <input type="text" id="newBranchName" placeholder="Nama Cabang" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
-                            <input type="number" step="any" id="newBranchLat" placeholder="Latitude (mis: -6.2000)" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
-                            <input type="number" step="any" id="newBranchLng" placeholder="Longitude (mis: 106.8166)" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
-                            <div class="flex gap-2">
-                                <input type="number" id="newBranchRadius" placeholder="Radius (m)" value="50" class="w-24 px-3 py-2 text-xs rounded-xl border border-slate-200">
-                                <button type="button" onclick="addBranch()" class="flex-1 py-2 px-3 bg-emerald-600 text-white text-xs font-semibold rounded-xl">+ Cabang</button>
+                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-800">Tambah Cabang / Titik Lokasi Absensi</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="grabCurrentGpsForBranch()" class="py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 transition">
+                                        <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Ambil Lokasi GPS Saat Ini
+                                    </button>
+                                    <a href="https://maps.google.com" target="_blank" rel="noopener" class="py-1.5 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold rounded-lg flex items-center gap-1 transition">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Google Maps
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="mapsUrlOrCoordsInput" placeholder="Tempel Link Google Maps atau koordinat (mis: -6.200000, 106.816666)..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <button type="button" onclick="extractCoordsFromMapsInput()" class="py-2 px-3.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl whitespace-nowrap transition">
+                                    Ambil Titik dari Maps
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input type="text" id="newBranchName" placeholder="Nama Cabang" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="number" step="any" id="newBranchLat" placeholder="Latitude (mis: -6.2000)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="number" step="any" id="newBranchLng" placeholder="Longitude (mis: 106.8166)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <div class="flex gap-2">
+                                    <input type="number" id="newBranchRadius" placeholder="Radius (m)" value="50" class="w-24 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                    <button type="button" onclick="addBranch()" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">+ Cabang</button>
+                                </div>
                             </div>
                         </div>
                         <div id="branchListContainer" class="space-y-2"></div>
                     </div>
 
-                    <div id="set-toleransi" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="set-toleransi" class="set-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit)</label>
-                            <input type="number" id="cfgGraceMinutes" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <input type="number" min="0" id="cfgGraceMinutes" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-400 mt-1">Batas bebas denda setelah jam masuk.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Maksimal Keterlambatan (Menit)</label>
+                            <input type="number" min="0" id="cfgMaxLateMinutes" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-400 mt-1">Melebihi batas ini ditandai Terlambat Berat / Alpa.</p>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Denda Keterlambatan per Menit (Rp)</label>
-                            <input type="number" id="cfgLatePenalty" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <input type="number" min="0" id="cfgLatePenalty" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-400 mt-1">Dipotong otomatis dari rekap gaji.</p>
                         </div>
                     </div>
 
-                    <div id="set-lembur" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="set-lembur" class="set-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Lembur per Jam (Rp)</label>
-                            <input type="number" id="cfgOvertimeRate" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <input type="number" min="0" id="cfgOvertimeRate" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Lembur Dihitung (Menit)</label>
-                            <input type="number" id="cfgOvertimeMin" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <input type="number" min="0" id="cfgOvertimeMin" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Maksimal Lembur Harian (Jam)</label>
+                            <input type="number" min="1" max="12" step="0.5" id="cfgMaxOvertimeHours" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-400 mt-1">Batas maksimal jam lembur yang dibayarkan per hari.</p>
                         </div>
                     </div>
 
                     <div id="set-shift" class="set-panel hidden space-y-3">
-                        <label class="block text-xs font-semibold text-slate-700">Daftar Shift Kerja Aktif (pisahkan dengan koma)</label>
-                        <input type="text" id="cfgShifts" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        <div class="p-4 bg-indigo-50/60 rounded-2xl border border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-indigo-900">Pengaturan Shift Absen Terpusat</p>
+                                <p class="text-[11px] text-indigo-700">Kelola jadwal masuk dan pulang tiap shift pada menu Jam Kerja & Shift.</p>
+                            </div>
+                            <button type="button" onclick="switchSettingSubTab('jam_kerja')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Atur Jadwal Shift</button>
+                        </div>
+                        <label class="block text-xs font-semibold text-slate-700">Ringkasan Shift Aktif</label>
+                        <input type="text" id="cfgShifts" readonly class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
                     </div>
 
                     <div id="set-cuti_set" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -780,10 +842,16 @@
             startTime: '08:00',
             endTime: '17:00',
             graceMinutes: 10,
+            maxLateMinutes: 60,
             latePenalty: 1000,
             overtimeRate: 15000,
             overtimeMin: 30,
+            maxOvertimeHours: 4,
             shifts: 'Shift Pagi (08:00-17:00), Shift Siang (13:00-22:00)',
+            shiftSchedules: [
+                { id: 'SH-1', name: 'Shift Pagi', start: '08:00', end: '17:00' },
+                { id: 'SH-2', name: 'Shift Siang', start: '13:00', end: '22:00' }
+            ],
             annualLeave: 12,
             payrollCutoff: 25,
             dailyAllowance: 25000,
@@ -797,9 +865,9 @@
         };
 
         const DEFAULT_EMPLOYEES = [
-            { id: 'ACC-001', username: 'admin', password: '1234', name: 'Pemilik / Admin Toko', systemRole: 'admin', position: 'Store Manager', branch: 'Cabang Pusat', salary: 5000000, taskScore: 95, status: 'Aktif' },
-            { id: 'ACC-002', username: 'budi', password: '1234', name: 'Budi Santoso', systemRole: 'staff', position: 'Kasir & Pramuniaga', branch: 'Cabang Pusat', salary: 3000000, taskScore: 90, status: 'Aktif' },
-            { id: 'ACC-003', username: 'siti', password: '1234', name: 'Siti Aminah', systemRole: 'staff', position: 'Kepala Gudang', branch: 'Cabang Timur', salary: 3500000, taskScore: 88, status: 'Aktif' }
+            { id: 'ACC-001', username: 'admin', password: '1234', name: 'Pemilik / Admin Toko', systemRole: 'admin', position: 'Store Manager', branch: 'Cabang Pusat', shift: 'Shift Pagi', salary: 5000000, taskScore: 95, status: 'Aktif' },
+            { id: 'ACC-002', username: 'budi', password: '1234', name: 'Budi Santoso', systemRole: 'staff', position: 'Kasir & Pramuniaga', branch: 'Cabang Pusat', shift: 'Shift Pagi', salary: 3000000, taskScore: 90, status: 'Aktif' },
+            { id: 'ACC-003', username: 'siti', password: '1234', name: 'Siti Aminah', systemRole: 'staff', position: 'Kepala Gudang', branch: 'Cabang Timur', shift: 'Shift Siang', salary: 3500000, taskScore: 88, status: 'Aktif' }
         ];
 
         const DEFAULT_LOGS = [
@@ -902,6 +970,11 @@ function jsonRes(obj) {
             settings.gasUrl = DEFAULT_GAS_URL;
             localStorage.setItem('hris_settings', JSON.stringify(settings));
         }
+        if (!Array.isArray(settings.shiftSchedules) || settings.shiftSchedules.length === 0) {
+            settings.shiftSchedules = DEFAULT_SETTINGS.shiftSchedules;
+        }
+        if (settings.maxLateMinutes === undefined) settings.maxLateMinutes = 60;
+        if (settings.maxOvertimeHours === undefined) settings.maxOvertimeHours = 4;
         let employees = JSON.parse(localStorage.getItem('hris_employees')) || DEFAULT_EMPLOYEES;
         let attendanceLogs = JSON.parse(localStorage.getItem('hris_logs')) || DEFAULT_LOGS;
         let leaveRequests = JSON.parse(localStorage.getItem('hris_leaves')) || DEFAULT_LEAVES;
@@ -1122,6 +1195,22 @@ function jsonRes(obj) {
                 else el.classList.add('hidden');
             });
 
+            document.querySelectorAll('[data-staff-only="true"]').forEach(el => {
+                if (!isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            const calWrapper = document.getElementById('calendarCardWrapper');
+            if (calWrapper) {
+                if (isAdmin) {
+                    calWrapper.classList.remove('lg:col-span-7');
+                    calWrapper.classList.add('lg:col-span-12');
+                } else {
+                    calWrapper.classList.remove('lg:col-span-12');
+                    calWrapper.classList.add('lg:col-span-7');
+                }
+            }
+
             document.getElementById('navDashboardLabel').textContent = isAdmin ? 'Statistik & Laporan' : 'Riwayat Absensi Saya';
             document.getElementById('navPayrollLabel').textContent = isAdmin ? 'Penggajian & Slip Gaji' : 'Estimasi Penghasilan';
 
@@ -1135,6 +1224,10 @@ function jsonRes(obj) {
                 const branchSelect = document.getElementById('absenBranchSelect');
                 if (branchSelect && currentUser.branch) {
                     branchSelect.value = currentUser.branch;
+                }
+                const shiftSelect = document.getElementById('absenShiftSelect');
+                if (shiftSelect && currentUser.shift) {
+                    shiftSelect.value = currentUser.shift;
                 }
                 switchTab('absensi');
                 detectLocation();
@@ -1217,6 +1310,13 @@ function jsonRes(obj) {
             const newEmpBranch = document.getElementById('newEmpBranch');
             if (absenBranch) absenBranch.innerHTML = branchOptions;
             if (newEmpBranch) newEmpBranch.innerHTML = settings.branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+
+            const shifts = settings.shiftSchedules || DEFAULT_SETTINGS.shiftSchedules;
+            const shiftOptions = shifts.map(s => `<option value="${s.name}">${s.name} (${s.start} - ${s.end})</option>`).join('');
+            const absenShift = document.getElementById('absenShiftSelect');
+            const newEmpShift = document.getElementById('newEmpShift');
+            if (absenShift) absenShift.innerHTML = shiftOptions;
+            if (newEmpShift) newEmpShift.innerHTML = shiftOptions;
 
             const posList = (settings.positions || 'Staff').split(',').map(p => p.trim()).filter(Boolean);
             const newEmpPos = document.getElementById('newEmpPosition');
@@ -1454,20 +1554,45 @@ function jsonRes(obj) {
             const dateStr = now.toISOString().split('T')[0];
             const type = document.getElementById('absenTypeSelect').value;
             const branch = getSelectedBranch();
+            const selectedShiftName = document.getElementById('absenShiftSelect')?.value || currentUser.shift || '';
+            const activeShift = (settings.shiftSchedules || []).find(s => s.name === selectedShiftName);
 
-            // Hitung keterlambatan jika Masuk
+            const refStartTime = activeShift ? activeShift.start : (settings.startTime || '08:00');
+            const refEndTime = activeShift ? activeShift.end : (settings.endTime || '17:00');
+
+            // Hitung keterlambatan jika Masuk (mengikuti Shift & Maksimal Keterlambatan)
             let lateMinutes = 0;
+            let overtimeMinutes = 0;
             let status = 'Tepat Waktu';
             if (type === 'Masuk') {
-                const [sh, sm] = (settings.startTime || '08:00').split(':').map(Number);
-                const limitMinutes = sh * 60 + sm + Number(settings.graceMinutes || 0);
+                const [sh, sm] = refStartTime.split(':').map(Number);
+                const startTotalMins = sh * 60 + sm;
+                const graceLimit = startTotalMins + Number(settings.graceMinutes || 0);
+                const maxLateLimit = Number(settings.maxLateMinutes || 60);
                 const nowMinutes = now.getHours() * 60 + now.getMinutes();
-                if (nowMinutes > limitMinutes) {
-                    lateMinutes = nowMinutes - (sh * 60 + sm);
-                    status = `Terlambat (${lateMinutes}m)`;
+
+                if (nowMinutes > graceLimit) {
+                    lateMinutes = nowMinutes - startTotalMins;
+                    if (maxLateLimit > 0 && lateMinutes > maxLateLimit) {
+                        status = `Terlambat Berat (${lateMinutes}m > Maks ${maxLateLimit}m)`;
+                    } else {
+                        status = `Terlambat (${lateMinutes}m)`;
+                    }
                 }
             } else {
-                status = 'Selesai Shift';
+                const [eh, em] = refEndTime.split(':').map(Number);
+                const endTotalMins = eh * 60 + em;
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                const diffOut = nowMinutes - endTotalMins;
+                const minOt = Number(settings.overtimeMin || 30);
+                const maxOtMins = Number(settings.maxOvertimeHours || 4) * 60;
+
+                if (diffOut >= minOt) {
+                    overtimeMinutes = Math.min(diffOut, maxOtMins);
+                    status = `Pulang + Lembur (${overtimeMinutes}m)`;
+                } else {
+                    status = 'Selesai Shift';
+                }
             }
 
             const record = {
@@ -1478,9 +1603,11 @@ function jsonRes(obj) {
                 empName: currentUser.name,
                 position: currentUser.position,
                 branch: branch.name,
+                shift: selectedShiftName,
                 type: type,
                 status: status,
                 lateMinutes: lateMinutes,
+                overtimeMinutes: overtimeMinutes,
                 coords: `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`,
                 distance: currentDistance,
                 photo: capturedPhotoDataUrl
@@ -1679,7 +1806,7 @@ function jsonRes(obj) {
 
                 return `<tr class="hover:bg-slate-50">
                     <td class="py-3 px-4"><div class="font-bold text-slate-800">${emp.name}</div><div class="text-[11px] text-slate-400">@${emp.username} (${emp.systemRole})</div></td>
-                    <td class="py-3 px-4"><div>${emp.position}</div><div class="text-[11px] text-slate-400">${emp.branch}</div></td>
+                    <td class="py-3 px-4"><div>${emp.position}</div><div class="text-[11px] text-slate-400">${emp.branch} • ${emp.shift || 'Shift Pagi'}</div></td>
                     <td class="py-3 px-4 font-semibold">Rp ${Number(emp.salary).toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4">
                         <input type="number" min="0" max="100" value="${emp.taskScore || 85}" onchange="updateEmployeeKpi('${emp.id}', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold">
@@ -1702,6 +1829,7 @@ function jsonRes(obj) {
                 systemRole: document.getElementById('newEmpRole').value,
                 position: document.getElementById('newEmpPosition').value,
                 branch: document.getElementById('newEmpBranch').value,
+                shift: document.getElementById('newEmpShift').value,
                 salary: Number(document.getElementById('newEmpSalary').value) || 3000000,
                 taskScore: 85,
                 status: 'Aktif'
@@ -1826,7 +1954,9 @@ function jsonRes(obj) {
             `;
             document.getElementById('staffAppInfoDetails').innerHTML = `
                 <p><strong>Toko:</strong> ${settings.storeName} (${settings.storeAddress})</p>
-                <p><strong>Jam Kerja Standar:</strong> ${settings.startTime} - ${settings.endTime} (Toleransi ${settings.graceMinutes} menit)</p>
+                <p><strong>Shift Anda:</strong> ${currentUser.shift || 'Shift Pagi'} • Jam Standar: ${settings.startTime} - ${settings.endTime}</p>
+                <p><strong>Toleransi & Maks. Terlambat:</strong> Toleransi ${settings.graceMinutes} menit (Maksimal ${settings.maxLateMinutes || 60} menit)</p>
+                <p><strong>Ketentuan Lembur:</strong> Min. ${settings.overtimeMin} menit, Maksimal ${settings.maxOvertimeHours || 4} jam/hari</p>
                 <p><strong>Tanggal Tutup Buku Gaji:</strong> Setiap tanggal ${settings.payrollCutoff}</p>
                 <p class="pt-2 text-xs text-slate-400">Aplikasi HRIS & Absensi GPS Terintegrasi Google Spreadsheet.</p>
             `;
@@ -1871,27 +2001,114 @@ function jsonRes(obj) {
             document.getElementById('cfgStartTime').value = settings.startTime || '08:00';
             document.getElementById('cfgEndTime').value = settings.endTime || '17:00';
             document.getElementById('cfgGraceMinutes').value = settings.graceMinutes ?? 10;
+            document.getElementById('cfgMaxLateMinutes').value = settings.maxLateMinutes ?? 60;
             document.getElementById('cfgLatePenalty').value = settings.latePenalty ?? 1000;
             document.getElementById('cfgOvertimeRate').value = settings.overtimeRate ?? 15000;
             document.getElementById('cfgOvertimeMin').value = settings.overtimeMin ?? 30;
-            document.getElementById('cfgShifts').value = settings.shifts || '';
+            document.getElementById('cfgMaxOvertimeHours').value = settings.maxOvertimeHours ?? 4;
+            document.getElementById('cfgShifts').value = (settings.shiftSchedules || []).map(s => `${s.name} (${s.start}-${s.end})`).join(', ');
             document.getElementById('cfgAnnualLeave').value = settings.annualLeave ?? 12;
             document.getElementById('cfgPayrollCutoff').value = settings.payrollCutoff ?? 25;
             document.getElementById('cfgDailyAllowance').value = settings.dailyAllowance ?? 25000;
             document.getElementById('cfgKpiBonus').value = settings.kpiBonus ?? 300000;
             document.getElementById('cfgDeductions').value = settings.deductions || '';
             document.getElementById('cfgGasUrl').value = settings.gasUrl || '';
+            renderShiftScheduleList();
             renderBranchList();
+        }
+
+        function renderShiftScheduleList() {
+            const list = settings.shiftSchedules || [];
+            const container = document.getElementById('shiftScheduleListContainer');
+            if (!container) return;
+            container.innerHTML = list.map((s, idx) => `
+                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold text-slate-800">${s.name}</span>
+                        <span class="ml-2 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-semibold">${s.start} - ${s.end}</span>
+                    </div>
+                    ${list.length > 1 ? `<button type="button" onclick="removeShiftSchedule(${idx})" class="text-rose-600 font-semibold hover:underline">Hapus</button>` : ''}
+                </div>
+            `).join('');
+            const summaryInput = document.getElementById('cfgShifts');
+            if (summaryInput) summaryInput.value = list.map(s => `${s.name} (${s.start}-${s.end})`).join(', ');
+        }
+
+        function addShiftSchedule() {
+            const name = document.getElementById('newShiftName').value.trim();
+            const start = document.getElementById('newShiftStart').value;
+            const end = document.getElementById('newShiftEnd').value;
+            if (!name || !start || !end) {
+                showToast('Isi nama shift, jam masuk, dan jam pulang.', 'warning');
+                return;
+            }
+            settings.shiftSchedules.push({ id: 'SH-' + Date.now(), name, start, end });
+            settings.shifts = settings.shiftSchedules.map(s => `${s.name} (${s.start}-${s.end})`).join(', ');
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            document.getElementById('newShiftName').value = '';
+            renderShiftScheduleList();
+            populateDropdowns();
+            showToast('Shift baru ditambahkan & tersinkron ke absensi!', 'success');
+        }
+
+        function removeShiftSchedule(idx) {
+            settings.shiftSchedules.splice(idx, 1);
+            settings.shifts = settings.shiftSchedules.map(s => `${s.name} (${s.start}-${s.end})`).join(', ');
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            renderShiftScheduleList();
+            populateDropdowns();
+            showToast('Shift dihapus.', 'info');
+        }
+
+        function grabCurrentGpsForBranch() {
+            if (!navigator.geolocation) {
+                showToast('Browser tidak mendukung GPS langsung.', 'warning');
+                return;
+            }
+            showToast('Mengambil titik GPS lokasi Anda saat ini...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    document.getElementById('newBranchLat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('newBranchLng').value = pos.coords.longitude.toFixed(6);
+                    showToast('Koordinat GPS berhasil diambil! Isi nama cabang lalu klik + Cabang.', 'success');
+                },
+                () => showToast('Gagal mengambil GPS. Pastikan izin lokasi diaktifkan.', 'error'),
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function extractCoordsFromMapsInput() {
+            const raw = document.getElementById('mapsUrlOrCoordsInput').value.trim();
+            if (!raw) {
+                showToast('Tempel tautan Google Maps atau angka koordinat terlebih dahulu.', 'warning');
+                return;
+            }
+            // Pola @lat,lng atau q=lat,lng atau pasangan desimal lat, lng
+            const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const qMatch = raw.match(/[?&](?:q|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const plainMatch = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+            const match = atMatch || qMatch || plainMatch;
+
+            if (match) {
+                document.getElementById('newBranchLat').value = parseFloat(match[1]).toFixed(6);
+                document.getElementById('newBranchLng').value = parseFloat(match[2]).toFixed(6);
+                showToast('Koordinat berhasil diekstrak dari Google Maps!', 'success');
+            } else {
+                showToast('Format link tidak terbaca. Salin angka koordinat (mis: -6.200000, 106.816666) dari Google Maps.', 'warning');
+            }
         }
 
         function renderBranchList() {
             document.getElementById('branchListContainer').innerHTML = settings.branches.map((b, idx) => `
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
                     <div>
                         <p class="font-bold text-slate-800">${b.name}</p>
                         <p class="text-slate-500 font-mono">Lat: ${b.lat}, Lng: ${b.lng} • Radius: ${b.radius}m</p>
                     </div>
-                    ${settings.branches.length > 1 ? `<button type="button" onclick="removeBranch(${idx})" class="text-rose-600 font-semibold hover:underline">Hapus</button>` : ''}
+                    <div class="flex items-center gap-3">
+                        <a href="https://maps.google.com/?q=${b.lat},${b.lng}" target="_blank" rel="noopener" class="text-indigo-600 font-semibold hover:underline">Lihat Maps</a>
+                        ${settings.branches.length > 1 ? `<button type="button" onclick="removeBranch(${idx})" class="text-rose-600 font-semibold hover:underline">Hapus</button>` : ''}
+                    </div>
                 </div>
             `).join('');
         }
@@ -1941,10 +2158,12 @@ function jsonRes(obj) {
             settings.startTime = document.getElementById('cfgStartTime').value;
             settings.endTime = document.getElementById('cfgEndTime').value;
             settings.graceMinutes = Number(document.getElementById('cfgGraceMinutes').value) || 0;
+            settings.maxLateMinutes = Number(document.getElementById('cfgMaxLateMinutes').value) || 0;
             settings.latePenalty = Number(document.getElementById('cfgLatePenalty').value) || 0;
             settings.overtimeRate = Number(document.getElementById('cfgOvertimeRate').value) || 0;
             settings.overtimeMin = Number(document.getElementById('cfgOvertimeMin').value) || 30;
-            settings.shifts = document.getElementById('cfgShifts').value.trim();
+            settings.maxOvertimeHours = Number(document.getElementById('cfgMaxOvertimeHours').value) || 4;
+            settings.shifts = (settings.shiftSchedules || []).map(s => `${s.name} (${s.start}-${s.end})`).join(', ');
             settings.annualLeave = Number(document.getElementById('cfgAnnualLeave').value) || 12;
             settings.payrollCutoff = Number(document.getElementById('cfgPayrollCutoff').value) || 25;
             settings.dailyAllowance = Number(document.getElementById('cfgDailyAllowance').value) || 0;

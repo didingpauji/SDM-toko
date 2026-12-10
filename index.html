@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi SDM & Absensi Toko (HRIS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js untuk Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: #fff !important; }
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[999] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. HALAMAN LOGIN MULTI-ROLE & SYNC         -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+            <!-- Header Branding Login -->
+            <div class="p-6 sm:p-8 bg-slate-900 text-white text-center relative overflow-hidden">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-400/30 flex items-center justify-center mx-auto mb-3 overflow-hidden">
+                    <img id="loginLogoImg" src="https://placehold.co/120x120/4f46e5/ffffff?text=TOKO" alt="Logo Toko" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/120x120/4f46e5/ffffff?text=TOKO'">
+                </div>
+                <h1 id="loginStoreName" class="text-xl font-bold tracking-tight">Toko Serba Ada</h1>
+                <p class="text-xs text-slate-400 mt-1">Sistem SDM, Absensi GPS & Penggajian Toko</p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5">
+                <!-- Pilihan 4 Mode Masuk -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilih Mode Masuk</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectLoginMode('admin')" id="modeBtn-admin" class="login-mode-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Akun Admin
+                        </button>
+                        <button type="button" onclick="selectLoginMode('staff')" id="modeBtn-staff" class="login-mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Akun Karyawan
+                        </button>
+                        <button type="button" onclick="selectLoginMode('demo_admin')" id="modeBtn-demo_admin" class="login-mode-btn py-2 px-3 rounded-xl border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Demo Admin
+                        </button>
+                        <button type="button" onclick="selectLoginMode('demo_staff')" id="modeBtn-demo_staff" class="login-mode-btn py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Demo Karyawan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Login -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="text" id="loginUsername" required placeholder="Masukkan username (misal: admin / budi)" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">PIN / Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="password" id="loginPassword" required placeholder="••••" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-indigo-200 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span id="loginSubmitLabel">Masuk sebagai Admin</span>
+                    </button>
+                </form>
+
+                <!-- Sinkronisasi Google Spreadsheet -->
+                <div class="pt-4 border-t border-slate-100">
+                    <button type="button" onclick="toggleGasLoginPanel()" class="w-full text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center justify-center gap-1.5 py-1">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        <span>Hubungkan / Tarik Akun dari Google Spreadsheet</span>
+                    </button>
+                    <div id="gasLoginPanel" class="hidden mt-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+                        <label class="block text-[11px] font-semibold text-slate-600">URL Web App Google Apps Script:</label>
+                        <input type="url" id="loginGasUrl" oninput="autoSaveGasUrl(this.value)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <div class="flex gap-2">
+                            <button type="button" onclick="syncFromSheetsAtLogin()" id="btnSyncLogin" class="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Tarik Data</span>
+                            </button>
+                            <button type="button" onclick="copyShareableLoginLink()" class="py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition" title="Salin link agar HP karyawan otomatis terhubung tanpa input URL">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                <span>Salin Link Karyawan</span>
+                            </button>
+                        </div>
+                        <p id="gasAutoStatusText" class="text-[11px] text-slate-500">URL otomatis tersimpan di perangkat ini setelah diisi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. APLIKASI UTAMA (ADMIN & KARYAWAN)       -->
+    <!-- ========================================== -->
+    <div id="mainAppContainer" class="hidden min-h-screen flex-col md:flex-row">
+        
+        <!-- Sidebar Navigasi -->
+        <aside class="no-print w-full md:w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col justify-between md:min-h-screen sticky top-0 z-40">
+            <div>
+                <!-- Header Toko di Sidebar -->
+                <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img id="sidebarLogo" src="https://placehold.co/100x100/4f46e5/ffffff?text=TOKO" alt="Logo" class="w-10 h-10 rounded-xl object-cover bg-slate-800 flex-shrink-0" onerror="this.src='https://placehold.co/100x100/4f46e5/ffffff?text=TOKO'">
+                        <div class="min-w-0">
+                            <h2 id="sidebarStoreName" class="font-bold text-sm truncate">Toko Serba Ada</h2>
+                            <span id="loggedUserBadge" class="inline-block text-[11px] text-indigo-300 truncate max-w-[140px]">Admin • Pemilik</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu (Difilter otomatis sesuai Role Admin / Staff) -->
+                <nav id="navMenu" class="hidden md:flex flex-col p-3 space-y-1">
+                    <button onclick="switchTab('absensi')" data-tab="absensi" data-roles="staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <span>Absensi Kamera & GPS</span>
+                    </button>
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" data-roles="admin,staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span id="navDashboardLabel">Statistik & Laporan</span>
+                    </button>
+                    <button onclick="switchTab('cuti')" data-tab="cuti" data-roles="admin,staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span id="navCutiLabel">Cuti & Kalender Kerja</span>
+                    </button>
+                    <button onclick="switchTab('kinerja')" data-tab="kinerja" data-roles="admin" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Akun & Kinerja KPI</span>
+                    </button>
+                    <button onclick="switchTab('payroll')" data-tab="payroll" data-roles="admin,staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                        <span id="navPayrollLabel">Penggajian & Slip Gaji</span>
+                    </button>
+                    <button onclick="switchTab('profil_staff')" data-tab="profil_staff" data-roles="staff" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="user-cog" class="w-4 h-4"></i>
+                        <span>Profil & Info Aplikasi</span>
+                    </button>
+                    <button onclick="switchTab('pengaturan')" data-tab="pengaturan" data-roles="admin" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Pengaturan Admin</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer Sidebar -->
+            <div id="sidebarFooter" class="hidden md:flex flex-col p-3 border-t border-slate-800 space-y-2">
+                <button type="button" data-admin-only="true" onclick="openGasModal()" class="w-full py-2 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Skrip 5-Tab Sheets (GAS)</span>
+                </button>
+                <button type="button" onclick="logoutUser()" class="w-full py-2 px-3 bg-slate-800 hover:bg-rose-600/20 text-slate-300 hover:text-rose-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Keluar Akun</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+            <!-- Top Status Bar -->
+            <header class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-800">Absensi Kamera & GPS</h1>
+                    <p id="liveClock" class="text-xs text-slate-500 mt-0.5">Memuat waktu...</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="sheetConnectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)
+                    </span>
+                </div>
+            </header>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: ABSENSI KAMERA & GPS (KHUSUS STAFF) -->
+            <!-- ========================================== -->
+            <section id="tab-absensi" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kolom Kiri: Identitas, Cabang & GPS -->
+                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-semibold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i> Verifikasi Lokasi & Jadwal Shift
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Karyawan Aktif</label>
+                            <input type="text" id="absenEmployeeDisplay" readonly class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-700 rounded-xl border border-slate-200">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Cabang / Outlet</label>
+                                <select id="absenBranchSelect" onchange="recalculateDistance()" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Presensi</label>
+                                <select id="absenTypeSelect" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="Masuk">Clock-In (Masuk)</option>
+                                    <option value="Pulang">Clock-Out (Pulang)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Status GPS & Radius -->
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700">Status GPS & Geofencing</span>
+                                <button type="button" onclick="detectLocation()" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                                    <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Perbarui GPS
+                                </button>
+                            </div>
+                            <div class="text-xs text-slate-600 space-y-1">
+                                <p>Koordinat Anda: <strong id="gpsCoordsText" class="font-mono text-slate-800">Mendeteksi...</strong></p>
+                                <p>Jarak ke Toko: <strong id="gpsDistanceText" class="text-slate-800">-</strong> (Maks: <span id="gpsMaxRadiusText">50</span>m)</p>
+                            </div>
+                            <div id="radiusAlertBanner" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                Menunggu pembacaan titik GPS...
+                            </div>
+                            <!-- Tombol Simulasi GPS untuk Testing Cepat -->
+                            <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
+                                <button type="button" onclick="simulateGps(true)" class="flex-1 py-1.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-semibold transition">
+                                    Simulasi Dalam Radius
+                                </button>
+                                <button type="button" onclick="simulateGps(false)" class="flex-1 py-1.5 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-semibold transition">
+                                    Simulasi Luar Radius
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Kamera Live & Pratinjau Watermark -->
+                    <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-semibold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="camera" class="w-4 h-4 text-indigo-600"></i> Kamera Selfie & Penanda Waktu/Lokasi
+                            </h3>
+                            <span id="cameraModeBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Kamera Standby (Nonaktif)</span>
+                        </div>
+
+                        <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center">
+                            <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+                            <div id="cameraIdleView" class="text-center p-6 space-y-2.5 text-slate-300">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto">
+                                    <i data-lucide="camera" class="w-7 h-7 text-indigo-400"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-white">Kamera Belum Diaktifkan</p>
+                                <p id="cameraIdleHint" class="text-xs text-slate-400 max-w-xs mx-auto">Kamera hanya menyala saat tombol <strong>Mulai Presensi</strong> ditekan dan Anda berada di dalam radius lokasi toko.</p>
+                            </div>
+                            <div id="cameraFallbackView" class="hidden text-center p-6 space-y-2 text-slate-300">
+                                <i data-lucide="camera-off" class="w-10 h-10 mx-auto text-slate-400"></i>
+                                <p class="text-sm font-semibold">Mode Simulasi Kamera Aktif</p>
+                                <p class="text-xs text-slate-400 max-w-xs mx-auto">Kamera browser tidak tersedia/diblokir. Klik "Ambil Foto & Watermark" untuk membuat bukti kehadiran berstempel GPS.</p>
+                            </div>
+                            <img id="capturedPhotoPreview" src="" alt="Hasil Foto Watermark" class="hidden w-full h-full object-contain bg-black">
+                            <canvas id="photoCanvas" class="hidden"></canvas>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" id="startCameraBtn" onclick="startAttendanceCamera()" disabled class="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                                <span>Mulai Presensi (Nyalakan Kamera)</span>
+                            </button>
+                            <button type="button" id="captureBtn" onclick="capturePhotoWithWatermark()" disabled class="hidden flex-1 py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                                <i data-lucide="aperture" class="w-4 h-4"></i>
+                                <span>Ambil Foto & Watermark</span>
+                            </button>
+                            <button type="button" id="retakeBtn" onclick="resetCameraView()" class="hidden py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>Ulangi</span>
+                            </button>
+                            <button type="button" id="submitAbsenBtn" onclick="submitAttendance()" disabled class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span id="submitBtnText">Kirim Absensi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: STATISTIK & LAPORAN ABSENSI         -->
+            <!-- ========================================== -->
+            <section id="tab-dashboard" class="tab-content hidden space-y-6">
+                <!-- Kartu Ringkasan KPI -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500">Total Log Kehadiran</p>
+                        <h3 id="statTotalHadir" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                        <span class="text-[11px] text-emerald-600 font-medium">Tercatat di sistem</span>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500">Tepat Waktu</p>
+                        <h3 id="statTepatWaktu" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+                        <span class="text-[11px] text-slate-400">Sesuai toleransi jam masuk</span>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500">Terlambat</p>
+                        <h3 id="statTerlambat" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
+                        <span class="text-[11px] text-slate-400">Terkena potongan otomatis</span>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500">Rata-rata Skor KPI</p>
+                        <h3 id="statAvgKpi" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+                        <span class="text-[11px] text-slate-400">Skala 0 - 100</span>
+                    </div>
+                </div>
+
+                <!-- Grafik Statistik (Admin) -->
+                <div data-admin-only="true" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Grafik Kehadiran vs Keterlambatan</h3>
+                        <div class="h-56">
+                            <canvas id="attendanceChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Distribusi Kinerja Karyawan (KPI)</h3>
+                        <div class="h-56">
+                            <canvas id="kpiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Log Absensi -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="font-bold text-slate-800 text-sm">Log Absensi Real-Time (Foto & Koordinat GPS)</h3>
+                        <button type="button" onclick="exportLogsCSV()" class="py-2 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh CSV
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4">Waktu & Tanggal</th>
+                                    <th class="py-3 px-4">Karyawan</th>
+                                    <th class="py-3 px-4">Cabang</th>
+                                    <th class="py-3 px-4">Tipe</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Lokasi GPS</th>
+                                    <th class="py-3 px-4">Bukti Foto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: CUTI & KALENDER JADWAL KERJA        -->
+            <!-- ========================================== -->
+            <section id="tab-cuti" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kalender Jadwal Kerja Bulanan -->
+                    <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm">Kalender Jadwal Kerja & Kehadiran</h3>
+                                <p id="calendarMonthLabel" class="text-xs text-slate-500">Bulan Ini</p>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Hadir</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Telat</span>
+                                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">Shift</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 pb-1">
+                            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                        </div>
+                        <div id="workCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                    </div>
+
+                    <!-- Formulir Pengajuan Cuti / Izin -->
+                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-slate-800 text-sm">Pengajuan Cuti / Izin / Sakit</h3>
+                            <span id="leaveQuotaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Sisa Kuota: 12 Hari</span>
+                        </div>
+                        <form onsubmit="submitLeaveRequest(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pengajuan</label>
+                                <select id="leaveTypeInput" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+                                    <option value="Cuti Tahunan">Cuti Tahunan</option>
+                                    <option value="Sakit">Izin Sakit</option>
+                                    <option value="Izin Keperluan Mendesak">Izin Keperluan Mendesak</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+                                    <input type="date" id="leaveStartInput" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Selesai</label>
+                                    <input type="date" id="leaveEndInput" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alasan / Keterangan</label>
+                                <textarea id="leaveReasonInput" rows="2" required placeholder="Tuliskan alasan pengajuan..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">
+                                Kirim Pengajuan Cuti
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Daftar Riwayat & Persetujuan Cuti -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm">Daftar Pengajuan Cuti & Izin</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4">Nama Karyawan</th>
+                                    <th class="py-3 px-4">Jenis</th>
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Alasan</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th data-admin-only="true" class="py-3 px-4">Aksi Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: AKUN & KINERJA KPI (KHUSUS ADMIN)   -->
+            <!-- ========================================== -->
+            <section id="tab-kinerja" class="tab-content hidden space-y-6">
+                <!-- Form Tambah Akun Karyawan -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i> Tambah Akun Karyawan Baru (Sinkron ke Tab Akun_Karyawan)
+                    </h3>
+                    <form onsubmit="addEmployeeAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" id="newEmpName" required placeholder="Nama Lengkap" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+                        <input type="text" id="newEmpUser" required placeholder="Username Login" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+                        <input type="text" id="newEmpPin" required placeholder="PIN / Password (mis: 1234)" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+                        <select id="newEmpRole" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+                            <option value="staff">Role: Staff / Karyawan</option>
+                            <option value="admin">Role: Admin Toko</option>
+                        </select>
+                        <select id="newEmpPosition" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
+                        <select id="newEmpBranch" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
+                        <input type="number" id="newEmpSalary" required placeholder="Gaji Pokok (Rp)" value="3000000" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+                        <button type="submit" class="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+                            + Simpan Akun
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabel Akun & Penilaian KPI -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm">Daftar Akun & Penilaian Kinerja (KPI)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4">Karyawan & Akun</th>
+                                    <th class="py-3 px-4">Jabatan & Cabang</th>
+                                    <th class="py-3 px-4">Gaji Pokok</th>
+                                    <th class="py-3 px-4">Skor Tugas/Sales (0-100)</th>
+                                    <th class="py-3 px-4">Total KPI</th>
+                                    <th class="py-3 px-4">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 5: PENGGAJIAN & SLIP GAJI              -->
+            <!-- ========================================== -->
+            <section id="tab-payroll" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Rekap Penggajian & Estimasi Penghasilan</h3>
+                            <p class="text-xs text-slate-500">Dihitung otomatis dari Gaji Pokok, Kehadiran, Bonus KPI, dan Potongan Terlambat</p>
+                        </div>
+                        <span id="payrollCutoffBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Tutup Buku: Tanggal 25</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4">Karyawan</th>
+                                    <th class="py-3 px-4">Gaji Pokok</th>
+                                    <th class="py-3 px-4">Tunjangan Hadir & KPI</th>
+                                    <th class="py-3 px-4">Potongan Telat</th>
+                                    <th class="py-3 px-4">Total Gaji Bersih</th>
+                                    <th class="py-3 px-4">Slip Gaji</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 6: PROFIL & INFO APLIKASI (STAFF)      -->
+            <!-- ========================================== -->
+            <section id="tab-profil_staff" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-3">Profil Karyawan</h3>
+                        <div id="staffProfileDetails" class="space-y-2.5 text-xs sm:text-sm"></div>
+                        <form onsubmit="updateStaffPin(event)" class="pt-3 border-t border-slate-100 space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-700">Ubah PIN / Password Login</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="staffNewPinInput" required placeholder="PIN Baru" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200">
+                                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Simpan PIN</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-3">Ketentuan Kerja & Tentang Aplikasi</h3>
+                        <div id="staffAppInfoDetails" class="space-y-2.5 text-xs sm:text-sm text-slate-600"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 7: PENGATURAN ADMIN (13 MODUL LENGKAP) -->
+            <!-- ========================================== -->
+            <section id="tab-pengaturan" class="tab-content hidden space-y-6">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">Pusat Pengaturan Toko & SDM</h3>
+                            <p class="text-xs text-slate-500">Sesuaikan identitas toko, cabang GPS, jam kerja, lembur, cuti, dan aturan penggajian.</p>
+                        </div>
+                        <button type="button" onclick="saveAllSettings()" class="py-2.5 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm flex items-center gap-2 transition">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Semua Pengaturan
+                        </button>
+                    </div>
+
+                    <!-- Navigasi Sub-Tab 13 Pengaturan -->
+                    <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                        <button type="button" onclick="switchSettingSubTab('profil')" class="set-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">1. Profil Toko</button>
+                        <button type="button" onclick="switchSettingSubTab('departemen')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">2. Departemen</button>
+                        <button type="button" onclick="switchSettingSubTab('posisi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">3. Posisi/Jabatan</button>
+                        <button type="button" onclick="switchSettingSubTab('jam_kerja')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">4. Jam Kerja</button>
+                        <button type="button" onclick="switchSettingSubTab('lokasi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">5. Lokasi & Cabang</button>
+                        <button type="button" onclick="switchSettingSubTab('toleransi')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">6. Toleransi Telat</button>
+                        <button type="button" onclick="switchSettingSubTab('lembur')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">7. Lembur</button>
+                        <button type="button" onclick="switchSettingSubTab('shift')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">8. Shift Absen</button>
+                        <button type="button" onclick="switchSettingSubTab('cuti_set')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">9. Aturan Cuti</button>
+                        <button type="button" onclick="switchSettingSubTab('tutup_gaji')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">10. Tutup Gaji</button>
+                        <button type="button" onclick="switchSettingSubTab('penghasilan')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">11. Penghasilan</button>
+                        <button type="button" onclick="switchSettingSubTab('potongan')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">12. Potongan</button>
+                        <button type="button" onclick="switchSettingSubTab('tentang')" class="set-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">13. Tentang & Sheets</button>
+                    </div>
+
+                    <!-- Konten Sub-Tab Pengaturan -->
+                    <div id="set-profil" class="set-panel grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Toko / Perusahaan</label>
+                            <input type="text" id="cfgStoreName" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Logo Toko (atau Upload Gambar)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="cfgStoreLogo" placeholder="https://..." class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                                <label class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-xs font-semibold rounded-xl cursor-pointer flex items-center">
+                                    Upload <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Pusat Toko</label>
+                            <input type="text" id="cfgStoreAddress" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-departemen" class="set-panel hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Daftar Departemen / Bagian (pisahkan dengan koma)</label>
+                        <input type="text" id="cfgDepartments" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+
+                    <div id="set-posisi" class="set-panel hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Daftar Posisi / Jabatan (pisahkan dengan koma)</label>
+                        <input type="text" id="cfgPositions" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+
+                    <div id="set-jam_kerja" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Masuk Standar</label>
+                            <input type="time" id="cfgStartTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Pulang Standar</label>
+                            <input type="time" id="cfgEndTime" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-lokasi" class="set-panel hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <input type="text" id="newBranchName" placeholder="Nama Cabang" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            <input type="number" step="any" id="newBranchLat" placeholder="Latitude (mis: -6.2000)" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            <input type="number" step="any" id="newBranchLng" placeholder="Longitude (mis: 106.8166)" class="px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            <div class="flex gap-2">
+                                <input type="number" id="newBranchRadius" placeholder="Radius (m)" value="50" class="w-24 px-3 py-2 text-xs rounded-xl border border-slate-200">
+                                <button type="button" onclick="addBranch()" class="flex-1 py-2 px-3 bg-emerald-600 text-white text-xs font-semibold rounded-xl">+ Cabang</button>
+                            </div>
+                        </div>
+                        <div id="branchListContainer" class="space-y-2"></div>
+                    </div>
+
+                    <div id="set-toleransi" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit)</label>
+                            <input type="number" id="cfgGraceMinutes" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Denda Keterlambatan per Menit (Rp)</label>
+                            <input type="number" id="cfgLatePenalty" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-lembur" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Lembur per Jam (Rp)</label>
+                            <input type="number" id="cfgOvertimeRate" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Lembur Dihitung (Menit)</label>
+                            <input type="number" id="cfgOvertimeMin" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-shift" class="set-panel hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Daftar Shift Kerja Aktif (pisahkan dengan koma)</label>
+                        <input type="text" id="cfgShifts" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+
+                    <div id="set-cuti_set" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kuota Cuti Tahunan (Hari)</label>
+                            <input type="number" id="cfgAnnualLeave" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-tutup_gaji" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Cut-Off / Tutup Buku Gaji (1-31)</label>
+                            <input type="number" min="1" max="31" id="cfgPayrollCutoff" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-penghasilan" class="set-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Uang Makan & Transport per Kehadiran (Rp)</label>
+                            <input type="number" id="cfgDailyAllowance" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bonus KPI Maksimal (Rp)</label>
+                            <input type="number" id="cfgKpiBonus" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="set-potongan" class="set-panel hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Kategori Potongan Tambahan (pisahkan dengan koma)</label>
+                        <input type="text" id="cfgDeductions" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                    </div>
+
+                    <div id="set-tentang" class="set-panel hidden space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (/exec)</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="cfgGasUrl" oninput="autoSaveGasUrl(this.value)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200">
+                                <button type="button" onclick="copyShareableLoginLink()" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+                                    <i data-lucide="link" class="w-4 h-4"></i> Salin Link Auto-Connect Karyawan
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5">Bagikan link hasil tombol di atas ke grup WhatsApp karyawan agar HP karyawan langsung terhubung ke Spreadsheet tanpa input URL manual.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <p class="font-bold text-slate-800">Sistem HRIS & Absensi Toko v2.5</p>
+                            <p>Terintegrasi dengan Google Spreadsheet 5-Tab & Google Drive Photo Watermark.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL SLIP GAJI CETAK / PDF                -->
+    <!-- ========================================== -->
+    <div id="payslipModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <img id="slipLogo" src="https://placehold.co/80x80/4f46e5/ffffff?text=TOKO" class="w-10 h-10 rounded-xl object-cover">
+                    <div>
+                        <h3 id="slipStoreName" class="font-bold text-slate-800 text-sm">Toko Serba Ada</h3>
+                        <p id="slipStoreAddr" class="text-[11px] text-slate-500">Slip Gaji Karyawan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePayslipModal()" class="no-print p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="payslipContent" class="space-y-3 text-xs"></div>
+            <div class="no-print pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button type="button" onclick="window.print()" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL SKRIP GOOGLE APPS SCRIPT (5 TAB)     -->
+    <!-- ========================================== -->
+    <div id="gasModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Kode Google Apps Script (5 Tab + Google Drive Foto)</h3>
+                <button type="button" onclick="closeGasModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600">Salin skrip di bawah ini ke <strong>Ekstensi > Apps Script</strong> di Google Spreadsheet Anda, lalu klik <strong>Terapkan > Deployment baru > Web app (Anyone)</strong>.</p>
+            <textarea id="gasCodeTextarea" readonly class="w-full flex-1 min-h-[240px] p-3 font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl border border-slate-700"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="copyGasCode()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i> Salin Kode Skrip
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC                           -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. STATE & DEFAULT CONFIGURATION ---
+        // Tempelkan URL /exec Anda di bawah ini jika ingin tertanam permanen di dalam file HTML:
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzxg5Xh56BNASx-2dnwo97Oo1b1AzCC6zdu2eSCh_2qG88qS8r_B2VPdwPXj5IfVCBWZA/exec';
+
+        const DEFAULT_SETTINGS = {
+            storeName: 'Toko Serba Ada',
+            storeAddress: 'Jl. Utama No. 1, Pusat Kota',
+            storeLogo: 'https://placehold.co/120x120/4f46e5/ffffff?text=TOKO',
+            departments: 'Operasional Toko, Kasir & Keuangan, Gudang & Logistik',
+            positions: 'Store Manager, Kasir & Pramuniaga, Kepala Gudang, Staff Kebersihan',
+            startTime: '08:00',
+            endTime: '17:00',
+            graceMinutes: 10,
+            latePenalty: 1000,
+            overtimeRate: 15000,
+            overtimeMin: 30,
+            shifts: 'Shift Pagi (08:00-17:00), Shift Siang (13:00-22:00)',
+            annualLeave: 12,
+            payrollCutoff: 25,
+            dailyAllowance: 25000,
+            kpiBonus: 300000,
+            deductions: 'Terlambat, Kasbon, Alpa',
+            gasUrl: DEFAULT_GAS_URL,
+            branches: [
+                { id: 'BR-1', name: 'Cabang Pusat', lat: -6.200000, lng: 106.816666, radius: 50 },
+                { id: 'BR-2', name: 'Cabang Timur', lat: -6.215000, lng: 106.845000, radius: 75 }
+            ]
+        };
+
+        const DEFAULT_EMPLOYEES = [
+            { id: 'ACC-001', username: 'admin', password: '1234', name: 'Pemilik / Admin Toko', systemRole: 'admin', position: 'Store Manager', branch: 'Cabang Pusat', salary: 5000000, taskScore: 95, status: 'Aktif' },
+            { id: 'ACC-002', username: 'budi', password: '1234', name: 'Budi Santoso', systemRole: 'staff', position: 'Kasir & Pramuniaga', branch: 'Cabang Pusat', salary: 3000000, taskScore: 90, status: 'Aktif' },
+            { id: 'ACC-003', username: 'siti', password: '1234', name: 'Siti Aminah', systemRole: 'staff', position: 'Kepala Gudang', branch: 'Cabang Timur', salary: 3500000, taskScore: 88, status: 'Aktif' }
+        ];
+
+        const DEFAULT_LOGS = [
+            { id: 'ABS-001', time: '07:55:12', date: new Date().toISOString().split('T')[0], empId: 'ACC-002', empName: 'Budi Santoso', position: 'Kasir & Pramuniaga', branch: 'Cabang Pusat', type: 'Masuk', status: 'Tepat Waktu', lateMinutes: 0, coords: '-6.200000, 106.816666', distance: 12, photo: '' }
+        ];
+
+        const DEFAULT_LEAVES = [
+            { id: 'LV-001', empId: 'ACC-002', empName: 'Budi Santoso', type: 'Cuti Tahunan', start: '2026-12-20', end: '2026-12-21', reason: 'Keperluan keluarga', status: 'Disetujui' }
+        ];
+
+        const GAS_SCRIPT_TEMPLATE = `// ============================================================================
+// GOOGLE APPS SCRIPT (GAS) - BACKEND 5-TAB HRIS & ABSENSI TOKO
+// Tempelkan kode ini di Ekstensi > Apps Script pada Google Spreadsheet Anda
+// ============================================================================
+const FOLDER_NAMA = 'Foto_Absensi_HRIS_Toko';
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status']);
+  const rows = sheetAkun.getDataRange().getValues();
+  const employees = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (!rows[i][1]) continue;
+    employees.push({
+      id: String(rows[i][0] || 'ACC-' + i),
+      username: String(rows[i][1]).trim(),
+      password: String(rows[i][2]).trim(),
+      name: String(rows[i][3] || rows[i][1]),
+      systemRole: String(rows[i][4]).toLowerCase() === 'admin' ? 'admin' : 'staff',
+      position: String(rows[i][5] || 'Staff'),
+      branch: String(rows[i][6] || 'Cabang Pusat'),
+      salary: Number(rows[i][7]) || 3000000,
+      taskScore: 90,
+      status: String(rows[i][8] || 'Aktif')
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', employees: employees }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (data.action === 'attendance') {
+      const sheetLog = getOrCreateSheet(ss, 'Log_Absensi', ['ID Absen', 'Waktu', 'Tanggal', 'ID Akun', 'Nama Karyawan', 'Jabatan', 'Cabang', 'Tipe', 'Status Kehadiran', 'Keterlambatan (Menit)', 'Koordinat GPS', 'Jarak dari Toko (m)', 'Link Foto Drive']);
+      let driveUrl = '-';
+      if (data.photo && data.photo.indexOf('base64,') !== -1) {
+        driveUrl = savePhotoToDrive(data.photo, data.id + '_' + data.empName + '.jpg');
+      }
+      sheetLog.appendRow([
+        data.id, data.time, data.date, data.empId, data.empName, data.position,
+        data.branch, data.type, data.status, data.lateMinutes, data.coords, data.distance, driveUrl
+      ]);
+      return jsonRes({ status: 'success', photoUrl: driveUrl });
+    }
+
+    if (data.action === 'add_employee') {
+      const sheetAkun = getOrCreateSheet(ss, 'Akun_Karyawan', ['ID Akun', 'Username', 'PIN / Password', 'Nama Lengkap', 'Role', 'Jabatan', 'Cabang', 'Gaji Pokok', 'Status']);
+      sheetAkun.appendRow([
+        data.id, data.username, data.password, data.name,
+        data.systemRole === 'admin' ? 'Admin' : 'Staff',
+        data.position, data.branch, data.salary, data.status
+      ]);
+      return jsonRes({ status: 'success' });
+    }
+
+    return jsonRes({ status: 'ignored' });
+  } catch (err) {
+    return jsonRes({ status: 'error', message: err.toString() });
+  }
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function savePhotoToDrive(base64Data, fileName) {
+  const folders = DriveApp.getFoldersByName(FOLDER_NAMA);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAMA);
+  const raw = base64Data.split('base64,')[1];
+  const blob = Utilities.newBlob(Utilities.base64Decode(raw), 'image/jpeg', fileName);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function jsonRes(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        let settings = JSON.parse(localStorage.getItem('hris_settings')) || DEFAULT_SETTINGS;
+        if (!settings.gasUrl && DEFAULT_GAS_URL) {
+            settings.gasUrl = DEFAULT_GAS_URL;
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+        }
+        let employees = JSON.parse(localStorage.getItem('hris_employees')) || DEFAULT_EMPLOYEES;
+        let attendanceLogs = JSON.parse(localStorage.getItem('hris_logs')) || DEFAULT_LOGS;
+        let leaveRequests = JSON.parse(localStorage.getItem('hris_leaves')) || DEFAULT_LEAVES;
+        let currentUser = null;
+        let selectedLoginMode = 'admin';
+
+        // State Kamera & GPS
+        let currentCoords = null;
+        let currentDistance = null;
+        let isWithinRadius = false;
+        let activeMediaStream = null;
+        let isCameraActive = false;
+        let isSimulationCamera = false;
+        let capturedPhotoDataUrl = '';
+        let attendanceChartInstance = null;
+        let kpiChartInstance = null;
+
+        // --- 2. INITIALIZATION & CLOCK ---
+        window.onload = function () {
+            document.getElementById('gasCodeTextarea').value = GAS_SCRIPT_TEMPLATE;
+
+            // Cek parameter ?gas= di URL (Magic Link untuk HP Karyawan)
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramGas = urlParams.get('gas');
+            if (paramGas && paramGas.startsWith('https://script.google.com/')) {
+                settings.gasUrl = paramGas.trim();
+                localStorage.setItem('hris_settings', JSON.stringify(settings));
+            }
+
+            if (settings.gasUrl) {
+                document.getElementById('loginGasUrl').value = settings.gasUrl;
+                const statusEl = document.getElementById('gasAutoStatusText');
+                if (statusEl) statusEl.textContent = '✓ URL Spreadsheet sudah tersimpan otomatis di perangkat ini.';
+                syncFromSheetsAtLogin(true);
+            }
+
+            applyBrandingUI();
+            updateClock();
+            setInterval(updateClock, 1000);
+            lucide.createIcons();
+
+            const savedSession = sessionStorage.getItem('hris_active_user');
+            if (savedSession) {
+                try {
+                    currentUser = JSON.parse(savedSession);
+                    enterApp();
+                } catch (e) {
+                    sessionStorage.removeItem('hris_active_user');
+                }
+            }
+        };
+
+        function updateClock() {
+            const now = new Date();
+            const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const el = document.getElementById('liveClock');
+            if (el) el.textContent = now.toLocaleDateString('id-ID', opts);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- 3. LOGIN & SYNC SPREADSHEET ---
+        function selectLoginMode(mode) {
+            selectedLoginMode = mode;
+            document.querySelectorAll('.login-mode-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+            });
+            const activeBtn = document.getElementById('modeBtn-' + mode);
+            if (activeBtn) {
+                activeBtn.classList.add('border-2', 'border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+            }
+
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            const submitLabel = document.getElementById('loginSubmitLabel');
+
+            if (mode === 'admin') {
+                userInput.value = '';
+                passInput.value = '';
+                submitLabel.textContent = 'Masuk sebagai Admin';
+            } else if (mode === 'staff') {
+                userInput.value = '';
+                passInput.value = '';
+                submitLabel.textContent = 'Masuk sebagai Karyawan';
+            } else if (mode === 'demo_admin') {
+                const demoAdm = employees.find(e => e.systemRole === 'admin') || DEFAULT_EMPLOYEES[0];
+                userInput.value = demoAdm.username;
+                passInput.value = demoAdm.password;
+                submitLabel.textContent = 'Masuk Demo Admin';
+            } else if (mode === 'demo_staff') {
+                const demoStf = employees.find(e => e.systemRole === 'staff') || DEFAULT_EMPLOYEES[1];
+                userInput.value = demoStf.username;
+                passInput.value = demoStf.password;
+                submitLabel.textContent = 'Masuk Demo Karyawan';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            const found = employees.find(emp =>
+                emp.username.toLowerCase() === username &&
+                String(emp.password) === password &&
+                emp.status !== 'Nonaktif'
+            );
+
+            if (!found) {
+                showToast('Username atau PIN salah, atau akun tidak aktif.', 'error');
+                return;
+            }
+
+            const expectedRole = (selectedLoginMode === 'admin' || selectedLoginMode === 'demo_admin') ? 'admin' : 'staff';
+            if (found.systemRole !== expectedRole) {
+                showToast(`Akun ini terdaftar sebagai ${found.systemRole.toUpperCase()}. Pilih mode masuk yang sesuai.`, 'warning');
+                return;
+            }
+
+            currentUser = found;
+            sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
+            enterApp();
+            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
+        }
+
+        function logoutUser() {
+            stopCameraStream();
+            currentUser = null;
+            sessionStorage.removeItem('hris_active_user');
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('mainAppContainer').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('flex');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        function toggleGasLoginPanel() {
+            document.getElementById('gasLoginPanel').classList.toggle('hidden');
+        }
+
+        function autoSaveGasUrl(val) {
+            const cleanUrl = val.trim();
+            settings.gasUrl = cleanUrl;
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            const loginInput = document.getElementById('loginGasUrl');
+            const cfgInput = document.getElementById('cfgGasUrl');
+            if (loginInput && loginInput.value !== cleanUrl) loginInput.value = cleanUrl;
+            if (cfgInput && cfgInput.value !== cleanUrl) cfgInput.value = cleanUrl;
+            applyBrandingUI();
+        }
+
+        function copyShareableLoginLink() {
+            const url = (settings.gasUrl || '').trim();
+            if (!url) {
+                showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
+                return;
+            }
+            const baseUrl = window.location.href.split('?')[0];
+            const shareLink = `${baseUrl}?gas=${encodeURIComponent(url)}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareLink;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link Login Auto-Connect disalin! Karyawan tidak perlu input URL lagi.', 'success');
+        }
+
+        async function syncFromSheetsAtLogin(isSilent = false) {
+            const url = (document.getElementById('loginGasUrl').value || settings.gasUrl || '').trim();
+            if (!url) {
+                if (!isSilent) showToast('Masukkan URL Web App Apps Script (/exec) terlebih dahulu.', 'warning');
+                return;
+            }
+            autoSaveGasUrl(url);
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.employees) && data.employees.length > 0) {
+                    employees = data.employees;
+                    localStorage.setItem('hris_employees', JSON.stringify(employees));
+                    if (!isSilent) showToast(`Berhasil menarik ${employees.length} akun dari Google Sheets!`, 'success');
+                } else if (!isSilent) {
+                    showToast('Terhubung, namun belum ada data akun baru di tab Akun_Karyawan.', 'info');
+                }
+            } catch (err) {
+                if (!isSilent) showToast('Gagal menarik data. Pastikan deployment Web App diatur ke "Anyone".', 'error');
+            }
+        }
+
+        // --- 4. NAVIGATION & UI HELPERS ---
+        function enterApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('hidden');
+            document.getElementById('mainAppContainer').classList.add('flex');
+
+            const isAdmin = currentUser.systemRole === 'admin';
+            document.getElementById('loggedUserBadge').textContent = `${isAdmin ? 'Admin' : 'Staff'} • ${currentUser.name}`;
+
+            // Filter menu sesuai role (Presensi HANYA muncul untuk Staff)
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const allowed = (btn.dataset.roles || '').split(',');
+                if (allowed.includes(currentUser.systemRole)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+                if (isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            document.getElementById('navDashboardLabel').textContent = isAdmin ? 'Statistik & Laporan' : 'Riwayat Absensi Saya';
+            document.getElementById('navPayrollLabel').textContent = isAdmin ? 'Penggajian & Slip Gaji' : 'Estimasi Penghasilan';
+
+            populateDropdowns();
+            applyBrandingUI();
+
+            if (isAdmin) {
+                switchTab('dashboard');
+            } else {
+                document.getElementById('absenEmployeeDisplay').value = `${currentUser.name} (${currentUser.position})`;
+                const branchSelect = document.getElementById('absenBranchSelect');
+                if (branchSelect && currentUser.branch) {
+                    branchSelect.value = currentUser.branch;
+                }
+                switchTab('absensi');
+                detectLocation();
+            }
+            lucide.createIcons();
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.getElementById('navMenu');
+            const foot = document.getElementById('sidebarFooter');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+            foot.classList.toggle('hidden');
+            foot.classList.toggle('flex');
+        }
+
+        function switchTab(tabId) {
+            if (tabId !== 'absensi') {
+                stopCameraStream();
+            }
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+                }
+            });
+
+            const titles = {
+                absensi: 'Absensi Kamera & GPS',
+                dashboard: 'Statistik & Laporan Kehadiran',
+                cuti: 'Cuti & Kalender Jadwal Kerja',
+                kinerja: 'Manajemen Akun & Kinerja KPI',
+                payroll: 'Penggajian & Slip Gaji',
+                profil_staff: 'Profil Karyawan & Ketentuan Kerja',
+                pengaturan: 'Pengaturan Toko & SDM (Admin)'
+            };
+            document.getElementById('pageTitle').textContent = titles[tabId] || 'HRIS Toko';
+
+            if (tabId === 'dashboard') renderDashboard();
+            if (tabId === 'cuti') renderLeaveAndCalendar();
+            if (tabId === 'kinerja') renderEmployeeAndKpi();
+            if (tabId === 'payroll') renderPayroll();
+            if (tabId === 'profil_staff') renderStaffProfile();
+            if (tabId === 'pengaturan') loadSettingsForm();
+
+            if (window.innerWidth < 768) {
+                document.getElementById('navMenu').classList.add('hidden');
+                document.getElementById('sidebarFooter').classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function applyBrandingUI() {
+            const logoUrl = settings.storeLogo || 'https://placehold.co/120x120/4f46e5/ffffff?text=TOKO';
+            document.getElementById('loginStoreName').textContent = settings.storeName;
+            document.getElementById('sidebarStoreName').textContent = settings.storeName;
+            document.getElementById('loginLogoImg').src = logoUrl;
+            document.getElementById('sidebarLogo').src = logoUrl;
+
+            const badge = document.getElementById('sheetConnectionBadge');
+            if (settings.gasUrl && settings.gasUrl.startsWith('https://script.google.com/')) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Google Sheets';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Terhubung Sheets)';
+            }
+        }
+
+        function populateDropdowns() {
+            const branchOptions = settings.branches.map(b => `<option value="${b.name}">${b.name} (Radius ${b.radius}m)</option>`).join('');
+            const absenBranch = document.getElementById('absenBranchSelect');
+            const newEmpBranch = document.getElementById('newEmpBranch');
+            if (absenBranch) absenBranch.innerHTML = branchOptions;
+            if (newEmpBranch) newEmpBranch.innerHTML = settings.branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+
+            const posList = (settings.positions || 'Staff').split(',').map(p => p.trim()).filter(Boolean);
+            const newEmpPos = document.getElementById('newEmpPosition');
+            if (newEmpPos) newEmpPos.innerHTML = posList.map(p => `<option value="${p}">${p}</option>`).join('');
+        }
+
+        // --- 5. GPS GEOFENCING & KAMERA ON-DEMAND ---
+        function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function getSelectedBranch() {
+            const name = document.getElementById('absenBranchSelect').value;
+            return settings.branches.find(b => b.name === name) || settings.branches[0];
+        }
+
+        function detectLocation() {
+            const banner = document.getElementById('radiusAlertBanner');
+            banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+            banner.textContent = 'Mendeteksi koordinat GPS perangkat...';
+
+            if (!navigator.geolocation) {
+                simulateGps(true);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    recalculateDistance();
+                },
+                () => {
+                    banner.textContent = 'Izin GPS ditolak/tidak tersedia. Gunakan tombol Simulasi Dalam Radius untuk pengujian.';
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function simulateGps(inside) {
+            const branch = getSelectedBranch();
+            if (inside) {
+                currentCoords = { lat: Number(branch.lat) + 0.00005, lng: Number(branch.lng) + 0.00005 };
+            } else {
+                currentCoords = { lat: Number(branch.lat) + 0.015, lng: Number(branch.lng) + 0.015 };
+            }
+            recalculateDistance();
+        }
+
+        function recalculateDistance() {
+            const branch = getSelectedBranch();
+            document.getElementById('gpsMaxRadiusText').textContent = branch.radius;
+            if (!currentCoords) return;
+
+            document.getElementById('gpsCoordsText').textContent = `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`;
+            currentDistance = calculateHaversineMeters(currentCoords.lat, currentCoords.lng, Number(branch.lat), Number(branch.lng));
+            document.getElementById('gpsDistanceText').textContent = `${currentDistance} meter`;
+
+            isWithinRadius = currentDistance <= Number(branch.radius);
+            const banner = document.getElementById('radiusAlertBanner');
+            const startBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+
+            if (isWithinRadius) {
+                banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                banner.textContent = `✓ Di Dalam Radius (${currentDistance}m ≤ ${branch.radius}m). Silakan klik Mulai Presensi.`;
+                if (!capturedPhotoDataUrl) {
+                    startBtn.disabled = false;
+                }
+                if (isCameraActive) {
+                    captureBtn.disabled = false;
+                }
+            } else {
+                banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200';
+                banner.textContent = `✕ Di Luar Radius Kerja (${currentDistance}m > ${branch.radius}m). Kamera & Foto dikunci!`;
+                startBtn.disabled = true;
+                captureBtn.disabled = true;
+                if (isCameraActive) {
+                    stopCameraStream();
+                }
+            }
+        }
+
+        async function startAttendanceCamera() {
+            if (!isWithinRadius) {
+                showToast('Anda berada di luar radius lokasi kerja! Presensi ditolak.', 'error');
+                return;
+            }
+            const video = document.getElementById('cameraVideo');
+            const idleView = document.getElementById('cameraIdleView');
+            const fallbackView = document.getElementById('cameraFallbackView');
+            const badge = document.getElementById('cameraModeBadge');
+
+            idleView.classList.add('hidden');
+            document.getElementById('capturedPhotoPreview').classList.add('hidden');
+            document.getElementById('startCameraBtn').classList.add('hidden');
+            document.getElementById('captureBtn').classList.remove('hidden');
+            document.getElementById('captureBtn').disabled = false;
+            document.getElementById('retakeBtn').classList.remove('hidden');
+
+            try {
+                activeMediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                video.srcObject = activeMediaStream;
+                video.classList.remove('hidden');
+                fallbackView.classList.add('hidden');
+                isCameraActive = true;
+                isSimulationCamera = false;
+                badge.textContent = 'Kamera Aktif (Siap Foto)';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+            } catch (err) {
+                video.classList.add('hidden');
+                fallbackView.classList.remove('hidden');
+                isCameraActive = true;
+                isSimulationCamera = true;
+                badge.textContent = 'Mode Simulasi Kamera';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+            }
+        }
+
+        function stopCameraStream() {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(track => track.stop());
+                activeMediaStream = null;
+            }
+            isCameraActive = false;
+            const video = document.getElementById('cameraVideo');
+            if (video) {
+                video.srcObject = null;
+                video.classList.add('hidden');
+            }
+            const fallbackView = document.getElementById('cameraFallbackView');
+            if (fallbackView) fallbackView.classList.add('hidden');
+
+            const badge = document.getElementById('cameraModeBadge');
+            if (badge && !capturedPhotoDataUrl) {
+                badge.textContent = 'Kamera Standby (Nonaktif)';
+                badge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+            }
+        }
+
+        function capturePhotoWithWatermark() {
+            if (!isWithinRadius) {
+                showToast('Tidak dapat mengambil foto di luar radius lokasi kerja!', 'error');
+                stopCameraStream();
+                return;
+            }
+            const canvas = document.getElementById('photoCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 640;
+            canvas.height = 480;
+
+            const video = document.getElementById('cameraVideo');
+            if (!isSimulationCamera && video.readyState >= 2) {
+                ctx.save();
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                ctx.restore();
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, 640, 480);
+                grad.addColorStop(0, '#1e293b');
+                grad.addColorStop(1, '#312e81');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 640, 480);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px Inter, sans-serif';
+                ctx.fillText('BUKTI PRESENSI TERVERIFIKASI GPS', 30, 210);
+                ctx.font = '15px Inter, sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(`Karyawan: ${currentUser.name} (${currentUser.position})`, 30, 245);
+            }
+
+            // Matikan kamera segera setelah jepret
+            stopCameraStream();
+
+            // Stempel Watermark Waktu & Lokasi
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID');
+            const timeStr = now.toLocaleTimeString('id-ID');
+            const branch = getSelectedBranch();
+            const coordStr = currentCoords ? `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}` : '-';
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.fillRect(0, canvas.height - 105, canvas.width, 105);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 15px Inter, sans-serif';
+            ctx.fillText(`${settings.storeName} • ${branch.name}`, 18, canvas.height - 76);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '13px Inter, sans-serif';
+            ctx.fillText(`Karyawan: ${currentUser.name} | Tipe: ${document.getElementById('absenTypeSelect').value}`, 18, canvas.height - 52);
+            ctx.fillText(`Waktu: ${dateStr} ${timeStr} | GPS: ${coordStr} (${currentDistance}m)`, 18, canvas.height - 28);
+
+            capturedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            const preview = document.getElementById('capturedPhotoPreview');
+            preview.src = capturedPhotoDataUrl;
+            preview.classList.remove('hidden');
+
+            document.getElementById('captureBtn').classList.add('hidden');
+            document.getElementById('submitAbsenBtn').disabled = false;
+            const badge = document.getElementById('cameraModeBadge');
+            badge.textContent = 'Foto Tersimpan (Kamera Mati)';
+            badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700';
+        }
+
+        function resetCameraView() {
+            stopCameraStream();
+            capturedPhotoDataUrl = '';
+            document.getElementById('capturedPhotoPreview').classList.add('hidden');
+            document.getElementById('cameraIdleView').classList.remove('hidden');
+            document.getElementById('captureBtn').classList.add('hidden');
+            document.getElementById('retakeBtn').classList.add('hidden');
+            const startBtn = document.getElementById('startCameraBtn');
+            startBtn.classList.remove('hidden');
+            startBtn.disabled = !isWithinRadius;
+            document.getElementById('submitAbsenBtn').disabled = true;
+        }
+
+        async function submitAttendance() {
+            if (!isWithinRadius || !capturedPhotoDataUrl) {
+                showToast('Pastikan Anda berada dalam radius dan sudah mengambil foto.', 'warning');
+                return;
+            }
+            const btn = document.getElementById('submitAbsenBtn');
+            btn.disabled = true;
+            document.getElementById('submitBtnText').textContent = 'Mengirim...';
+
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const dateStr = now.toISOString().split('T')[0];
+            const type = document.getElementById('absenTypeSelect').value;
+            const branch = getSelectedBranch();
+
+            // Hitung keterlambatan jika Masuk
+            let lateMinutes = 0;
+            let status = 'Tepat Waktu';
+            if (type === 'Masuk') {
+                const [sh, sm] = (settings.startTime || '08:00').split(':').map(Number);
+                const limitMinutes = sh * 60 + sm + Number(settings.graceMinutes || 0);
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                if (nowMinutes > limitMinutes) {
+                    lateMinutes = nowMinutes - (sh * 60 + sm);
+                    status = `Terlambat (${lateMinutes}m)`;
+                }
+            } else {
+                status = 'Selesai Shift';
+            }
+
+            const record = {
+                id: 'ABS-' + Date.now().toString().slice(-6),
+                time: timeStr,
+                date: dateStr,
+                empId: currentUser.id,
+                empName: currentUser.name,
+                position: currentUser.position,
+                branch: branch.name,
+                type: type,
+                status: status,
+                lateMinutes: lateMinutes,
+                coords: `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`,
+                distance: currentDistance,
+                photo: capturedPhotoDataUrl
+            };
+
+            attendanceLogs.unshift(record);
+            localStorage.setItem('hris_logs', JSON.stringify(attendanceLogs));
+
+            if (settings.gasUrl) {
+                try {
+                    await fetch(settings.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'attendance', ...record })
+                    });
+                    showToast('Absensi & foto berhasil dicatat dan dikirim ke Google Sheets!', 'success');
+                } catch (err) {
+                    showToast('Tersimpan lokal (gagal mengirim ke Google Sheets).', 'warning');
+                }
+            } else {
+                showToast('Absensi berhasil disimpan di perangkat!', 'success');
+            }
+
+            document.getElementById('submitBtnText').textContent = 'Kirim Absensi';
+            resetCameraView();
+        }
+
+        // --- 6. DASHBOARD & LAPORAN ---
+        function renderDashboard() {
+            const isAdmin = currentUser.systemRole === 'admin';
+            const logs = isAdmin ? attendanceLogs : attendanceLogs.filter(l => l.empId === currentUser.id);
+
+            const total = logs.length;
+            const tepat = logs.filter(l => l.status === 'Tepat Waktu').length;
+            const telat = logs.filter(l => l.lateMinutes > 0).length;
+            const avgKpi = employees.length ? Math.round(employees.reduce((acc, e) => acc + Number(e.taskScore || 85), 0) / employees.length) : 0;
+
+            document.getElementById('statTotalHadir').textContent = total;
+            document.getElementById('statTepatWaktu').textContent = tepat;
+            document.getElementById('statTerlambat').textContent = telat;
+            document.getElementById('statAvgKpi').textContent = avgKpi;
+
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-medium text-slate-800">${l.date} <span class="text-slate-400">${l.time}</span></td>
+                    <td class="py-3 px-4"><div class="font-semibold text-slate-800">${l.empName}</div><div class="text-[11px] text-slate-400">${l.position}</div></td>
+                    <td class="py-3 px-4">${l.branch}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md font-semibold ${l.type === 'Masuk' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${l.type}</span></td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md font-semibold ${l.lateMinutes > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${l.status}</span></td>
+                    <td class="py-3 px-4 font-mono text-[11px]">${l.coords} (${l.distance}m)</td>
+                    <td class="py-3 px-4">
+                        ${l.photo ? `<img src="${l.photo}" class="w-12 h-9 object-cover rounded-lg border border-slate-200 cursor-pointer" onclick="window.open('${l.photo}')">` : '<span class="text-slate-400">-</span>'}
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada catatan absensi.</td></tr>';
+
+            if (isAdmin && typeof Chart !== 'undefined') {
+                const ctx1 = document.getElementById('attendanceChart');
+                if (attendanceChartInstance) attendanceChartInstance.destroy();
+                attendanceChartInstance = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Tepat Waktu', 'Terlambat', 'Pulang'],
+                        datasets: [{
+                            data: [tepat, telat, logs.filter(l => l.type === 'Pulang').length],
+                            backgroundColor: ['#10b981', '#f59e0b', '#6366f1']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                const ctx2 = document.getElementById('kpiChart');
+                if (kpiChartInstance) kpiChartInstance.destroy();
+                kpiChartInstance = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: employees.map(e => e.name),
+                        datasets: [{
+                            label: 'Skor KPI',
+                            data: employees.map(e => e.taskScore || 85),
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+                });
+            }
+        }
+
+        function exportLogsCSV() {
+            const headers = ['ID', 'Tanggal', 'Waktu', 'Karyawan', 'Jabatan', 'Cabang', 'Tipe', 'Status', 'Koordinat', 'Jarak(m)'];
+            const rows = attendanceLogs.map(l => [l.id, l.date, l.time, `"${l.empName}"`, `"${l.position}"`, `"${l.branch}"`, l.type, `"${l.status}"`, `"${l.coords}"`, l.distance]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan_Absensi_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        // --- 7. CUTI & KALENDER KERJA ---
+        function renderLeaveAndCalendar() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            document.getElementById('calendarMonthLabel').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const grid = document.getElementById('workCalendarGrid');
+            let cells = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                cells += '<div class="p-2 rounded-xl bg-slate-50/50"></div>';
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const log = attendanceLogs.find(l => l.date === dateStr && (currentUser.systemRole === 'admin' || l.empId === currentUser.id));
+                let badge = `<span class="text-[9px] text-indigo-600 font-medium">Shift</span>`;
+                let bg = 'bg-white border-slate-200';
+                if (log) {
+                    if (log.lateMinutes > 0) {
+                        bg = 'bg-amber-50 border-amber-200';
+                        badge = `<span class="text-[9px] text-amber-700 font-bold">Telat</span>`;
+                    } else {
+                        bg = 'bg-emerald-50 border-emerald-200';
+                        badge = `<span class="text-[9px] text-emerald-700 font-bold">Hadir</span>`;
+                    }
+                }
+                cells += `<div class="p-1.5 sm:p-2 rounded-xl border ${bg} flex flex-col items-center justify-between min-h-[52px]">
+                    <span class="text-xs font-bold text-slate-700">${d}</span>
+                    ${badge}
+                </div>`;
+            }
+            grid.innerHTML = cells;
+
+            const isAdmin = currentUser.systemRole === 'admin';
+            const list = isAdmin ? leaveRequests : leaveRequests.filter(r => r.empId === currentUser.id);
+            const usedDays = leaveRequests.filter(r => r.empId === currentUser.id && r.status === 'Disetujui').length;
+            document.getElementById('leaveQuotaBadge').textContent = `Sisa Kuota: ${Math.max(0, Number(settings.annualLeave || 12) - usedDays)} Hari`;
+
+            document.getElementById('leaveTableBody').innerHTML = list.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-semibold text-slate-800">${r.empName}</td>
+                    <td class="py-3 px-4">${r.type}</td>
+                    <td class="py-3 px-4">${r.start} s/d ${r.end}</td>
+                    <td class="py-3 px-4 text-slate-600">${r.reason}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md font-semibold ${r.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : r.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${r.status}</span></td>
+                    ${isAdmin ? `<td class="py-3 px-4 flex gap-1.5">
+                        <button onclick="updateLeaveStatus('${r.id}', 'Disetujui')" class="px-2 py-1 bg-emerald-600 text-white rounded text-[11px]">Setujui</button>
+                        <button onclick="updateLeaveStatus('${r.id}', 'Ditolak')" class="px-2 py-1 bg-rose-600 text-white rounded text-[11px]">Tolak</button>
+                    </td>` : ''}
+                </tr>
+            `).join('') || '<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada pengajuan cuti.</td></tr>';
+        }
+
+        function submitLeaveRequest(e) {
+            e.preventDefault();
+            const req = {
+                id: 'LV-' + Date.now().toString().slice(-5),
+                empId: currentUser.id,
+                empName: currentUser.name,
+                type: document.getElementById('leaveTypeInput').value,
+                start: document.getElementById('leaveStartInput').value,
+                end: document.getElementById('leaveEndInput').value,
+                reason: document.getElementById('leaveReasonInput').value,
+                status: 'Menunggu'
+            };
+            leaveRequests.unshift(req);
+            localStorage.setItem('hris_leaves', JSON.stringify(leaveRequests));
+            e.target.reset();
+            renderLeaveAndCalendar();
+            showToast('Pengajuan cuti berhasil dikirim!', 'success');
+        }
+
+        function updateLeaveStatus(id, status) {
+            const item = leaveRequests.find(r => r.id === id);
+            if (item) {
+                item.status = status;
+                localStorage.setItem('hris_leaves', JSON.stringify(leaveRequests));
+                renderLeaveAndCalendar();
+                showToast(`Pengajuan cuti diubah menjadi ${status}.`, 'info');
+            }
+        }
+
+        // --- 8. AKUN & KPI (ADMIN) ---
+        function renderEmployeeAndKpi() {
+            document.getElementById('employeeTableBody').innerHTML = employees.map(emp => {
+                const empLogs = attendanceLogs.filter(l => l.empId === emp.id && l.type === 'Masuk');
+                const lateCount = empLogs.filter(l => l.lateMinutes > 0).length;
+                const disciplineScore = Math.max(50, 100 - (lateCount * 10));
+                const totalKpi = Math.round((disciplineScore * 0.5) + (Number(emp.taskScore || 85) * 0.5));
+
+                return `<tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><div class="font-bold text-slate-800">${emp.name}</div><div class="text-[11px] text-slate-400">@${emp.username} (${emp.systemRole})</div></td>
+                    <td class="py-3 px-4"><div>${emp.position}</div><div class="text-[11px] text-slate-400">${emp.branch}</div></td>
+                    <td class="py-3 px-4 font-semibold">Rp ${Number(emp.salary).toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4">
+                        <input type="number" min="0" max="100" value="${emp.taskScore || 85}" onchange="updateEmployeeKpi('${emp.id}', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold">
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full font-bold bg-indigo-50 text-indigo-700">${totalKpi} / 100</span></td>
+                    <td class="py-3 px-4">
+                        ${emp.username !== 'admin' ? `<button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button>` : '<span class="text-slate-400">Utama</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function addEmployeeAccount(e) {
+            e.preventDefault();
+            const newEmp = {
+                id: 'ACC-' + Date.now().toString().slice(-4),
+                name: document.getElementById('newEmpName').value.trim(),
+                username: document.getElementById('newEmpUser').value.trim().toLowerCase(),
+                password: document.getElementById('newEmpPin').value.trim(),
+                systemRole: document.getElementById('newEmpRole').value,
+                position: document.getElementById('newEmpPosition').value,
+                branch: document.getElementById('newEmpBranch').value,
+                salary: Number(document.getElementById('newEmpSalary').value) || 3000000,
+                taskScore: 85,
+                status: 'Aktif'
+            };
+
+            employees.push(newEmp);
+            localStorage.setItem('hris_employees', JSON.stringify(employees));
+            e.target.reset();
+            renderEmployeeAndKpi();
+
+            if (settings.gasUrl) {
+                try {
+                    await fetch(settings.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'add_employee', ...newEmp })
+                    });
+                    showToast('Akun baru disimpan & disinkronkan ke tab Akun_Karyawan!', 'success');
+                } catch (err) {
+                    showToast('Akun disimpan lokal.', 'warning');
+                }
+            } else {
+                showToast('Akun karyawan berhasil ditambahkan!', 'success');
+            }
+        }
+
+        function updateEmployeeKpi(id, score) {
+            const emp = employees.find(e => e.id === id);
+            if (emp) {
+                emp.taskScore = Math.min(100, Math.max(0, Number(score)));
+                localStorage.setItem('hris_employees', JSON.stringify(employees));
+                renderEmployeeAndKpi();
+                showToast('Skor kinerja KPI diperbarui.', 'success');
+            }
+        }
+
+        function deleteEmployee(id) {
+            employees = employees.filter(e => e.id !== id);
+            localStorage.setItem('hris_employees', JSON.stringify(employees));
+            renderEmployeeAndKpi();
+            showToast('Akun dihapus.', 'info');
+        }
+
+        // --- 9. PENGGAJIAN & SLIP GAJI ---
+        function renderPayroll() {
+            document.getElementById('payrollCutoffBadge').textContent = `Tutup Buku: Tanggal ${settings.payrollCutoff || 25}`;
+            const isAdmin = currentUser.systemRole === 'admin';
+            const list = isAdmin ? employees : employees.filter(e => e.id === currentUser.id);
+
+            document.getElementById('payrollTableBody').innerHTML = list.map(emp => {
+                const empLogs = attendanceLogs.filter(l => l.empId === emp.id && l.type === 'Masuk');
+                const hadirCount = empLogs.length;
+                const totalLateMins = empLogs.reduce((acc, l) => acc + Number(l.lateMinutes || 0), 0);
+
+                const baseSalary = Number(emp.salary || 0);
+                const allowance = hadirCount * Number(settings.dailyAllowance || 25000);
+                const kpiBonus = Math.round((Number(emp.taskScore || 85) / 100) * Number(settings.kpiBonus || 300000));
+                const lateDeduction = totalLateMins * Number(settings.latePenalty || 1000);
+                const netSalary = baseSalary + allowance + kpiBonus - lateDeduction;
+
+                return `<tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4"><div class="font-bold text-slate-800">${emp.name}</div><div class="text-[11px] text-slate-400">${emp.position} • ${hadirCount}x Hadir</div></td>
+                    <td class="py-3 px-4">Rp ${baseSalary.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4 text-emerald-600 font-medium">+ Rp ${(allowance + kpiBonus).toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4 text-rose-600 font-medium">- Rp ${lateDeduction.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">Rp ${netSalary.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="openPayslipModal('${emp.id}')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold rounded-lg text-xs">Lihat Slip</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openPayslipModal(empId) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+            const empLogs = attendanceLogs.filter(l => l.empId === emp.id && l.type === 'Masuk');
+            const hadirCount = empLogs.length;
+            const totalLateMins = empLogs.reduce((acc, l) => acc + Number(l.lateMinutes || 0), 0);
+            const baseSalary = Number(emp.salary || 0);
+            const allowance = hadirCount * Number(settings.dailyAllowance || 25000);
+            const kpiBonus = Math.round((Number(emp.taskScore || 85) / 100) * Number(settings.kpiBonus || 300000));
+            const lateDeduction = totalLateMins * Number(settings.latePenalty || 1000);
+            const netSalary = baseSalary + allowance + kpiBonus - lateDeduction;
+
+            document.getElementById('slipLogo').src = settings.storeLogo || 'https://placehold.co/80x80/4f46e5/ffffff?text=TOKO';
+            document.getElementById('slipStoreName').textContent = settings.storeName;
+            document.getElementById('slipStoreAddr').textContent = settings.storeAddress;
+
+            document.getElementById('payslipContent').innerHTML = `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between">
+                    <div><p class="text-slate-500">Nama Karyawan</p><p class="font-bold text-slate-800">${emp.name}</p></div>
+                    <div class="text-right"><p class="text-slate-500">Jabatan / Cabang</p><p class="font-bold text-slate-800">${emp.position} (${emp.branch})</p></div>
+                </div>
+                <div class="space-y-1.5 pt-2">
+                    <div class="flex justify-between"><span>Gaji Pokok</span><span class="font-semibold">Rp ${baseSalary.toLocaleString('id-ID')}</span></div>
+                    <div class="flex justify-between"><span>Uang Makan & Transport (${hadirCount} hari)</span><span class="font-semibold text-emerald-600">+ Rp ${allowance.toLocaleString('id-ID')}</span></div>
+                    <div class="flex justify-between"><span>Bonus Kinerja KPI (${emp.taskScore || 85}%)</span><span class="font-semibold text-emerald-600">+ Rp ${kpiBonus.toLocaleString('id-ID')}</span></div>
+                    <div class="flex justify-between"><span>Potongan Keterlambatan (${totalLateMins} menit)</span><span class="font-semibold text-rose-600">- Rp ${lateDeduction.toLocaleString('id-ID')}</span></div>
+                </div>
+                <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 flex justify-between items-center mt-3">
+                    <span class="font-bold text-indigo-900">TOTAL GAJI BERSIH</span>
+                    <span class="text-base font-extrabold text-indigo-700">Rp ${netSalary.toLocaleString('id-ID')}</span>
+                </div>
+            `;
+            document.getElementById('payslipModal').classList.remove('hidden');
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.add('hidden');
+        }
+
+        // --- 10. PROFIL STAFF & PENGATURAN ADMIN ---
+        function renderStaffProfile() {
+            document.getElementById('staffProfileDetails').innerHTML = `
+                <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Nama Lengkap</span><span class="font-bold text-slate-800">${currentUser.name}</span></div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Username</span><span class="font-semibold">${currentUser.username}</span></div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Jabatan</span><span class="font-semibold">${currentUser.position}</span></div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Cabang Penempatan</span><span class="font-semibold">${currentUser.branch}</span></div>
+                <div class="flex justify-between py-1.5"><span class="text-slate-500">Gaji Pokok</span><span class="font-bold text-indigo-600">Rp ${Number(currentUser.salary).toLocaleString('id-ID')}</span></div>
+            `;
+            document.getElementById('staffAppInfoDetails').innerHTML = `
+                <p><strong>Toko:</strong> ${settings.storeName} (${settings.storeAddress})</p>
+                <p><strong>Jam Kerja Standar:</strong> ${settings.startTime} - ${settings.endTime} (Toleransi ${settings.graceMinutes} menit)</p>
+                <p><strong>Tanggal Tutup Buku Gaji:</strong> Setiap tanggal ${settings.payrollCutoff}</p>
+                <p class="pt-2 text-xs text-slate-400">Aplikasi HRIS & Absensi GPS Terintegrasi Google Spreadsheet.</p>
+            `;
+        }
+
+        function updateStaffPin(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('staffNewPinInput').value.trim();
+            if (!newPin) return;
+            const emp = employees.find(x => x.id === currentUser.id);
+            if (emp) {
+                emp.password = newPin;
+                currentUser.password = newPin;
+                localStorage.setItem('hris_employees', JSON.stringify(employees));
+                sessionStorage.setItem('hris_active_user', JSON.stringify(currentUser));
+                e.target.reset();
+                showToast('PIN login Anda berhasil diperbarui!', 'success');
+            }
+        }
+
+        function switchSettingSubTab(subId) {
+            document.querySelectorAll('.set-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById('set-' + subId);
+            if (panel) panel.classList.remove('hidden');
+
+            document.querySelectorAll('.set-pill').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            if (event && event.target) {
+                event.target.classList.remove('bg-slate-100', 'text-slate-600');
+                event.target.classList.add('bg-indigo-600', 'text-white');
+            }
+        }
+
+        function loadSettingsForm() {
+            document.getElementById('cfgStoreName').value = settings.storeName || '';
+            document.getElementById('cfgStoreLogo').value = settings.storeLogo || '';
+            document.getElementById('cfgStoreAddress').value = settings.storeAddress || '';
+            document.getElementById('cfgDepartments').value = settings.departments || '';
+            document.getElementById('cfgPositions').value = settings.positions || '';
+            document.getElementById('cfgStartTime').value = settings.startTime || '08:00';
+            document.getElementById('cfgEndTime').value = settings.endTime || '17:00';
+            document.getElementById('cfgGraceMinutes').value = settings.graceMinutes ?? 10;
+            document.getElementById('cfgLatePenalty').value = settings.latePenalty ?? 1000;
+            document.getElementById('cfgOvertimeRate').value = settings.overtimeRate ?? 15000;
+            document.getElementById('cfgOvertimeMin').value = settings.overtimeMin ?? 30;
+            document.getElementById('cfgShifts').value = settings.shifts || '';
+            document.getElementById('cfgAnnualLeave').value = settings.annualLeave ?? 12;
+            document.getElementById('cfgPayrollCutoff').value = settings.payrollCutoff ?? 25;
+            document.getElementById('cfgDailyAllowance').value = settings.dailyAllowance ?? 25000;
+            document.getElementById('cfgKpiBonus').value = settings.kpiBonus ?? 300000;
+            document.getElementById('cfgDeductions').value = settings.deductions || '';
+            document.getElementById('cfgGasUrl').value = settings.gasUrl || '';
+            renderBranchList();
+        }
+
+        function renderBranchList() {
+            document.getElementById('branchListContainer').innerHTML = settings.branches.map((b, idx) => `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                    <div>
+                        <p class="font-bold text-slate-800">${b.name}</p>
+                        <p class="text-slate-500 font-mono">Lat: ${b.lat}, Lng: ${b.lng} • Radius: ${b.radius}m</p>
+                    </div>
+                    ${settings.branches.length > 1 ? `<button type="button" onclick="removeBranch(${idx})" class="text-rose-600 font-semibold hover:underline">Hapus</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function addBranch() {
+            const name = document.getElementById('newBranchName').value.trim();
+            const lat = parseFloat(document.getElementById('newBranchLat').value);
+            const lng = parseFloat(document.getElementById('newBranchLng').value);
+            const radius = parseInt(document.getElementById('newBranchRadius').value) || 50;
+            if (!name || isNaN(lat) || isNaN(lng)) {
+                showToast('Lengkapi nama cabang, latitude, dan longitude.', 'warning');
+                return;
+            }
+            settings.branches.push({ id: 'BR-' + Date.now(), name, lat, lng, radius });
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            renderBranchList();
+            populateDropdowns();
+            showToast('Cabang baru ditambahkan!', 'success');
+        }
+
+        function removeBranch(idx) {
+            settings.branches.splice(idx, 1);
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            renderBranchList();
+            populateDropdowns();
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('cfgStoreLogo').value = e.target.result;
+                settings.storeLogo = e.target.result;
+                applyBrandingUI();
+                showToast('Logo toko berhasil dimuat!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveAllSettings() {
+            settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'Toko Serba Ada';
+            settings.storeLogo = document.getElementById('cfgStoreLogo').value.trim();
+            settings.storeAddress = document.getElementById('cfgStoreAddress').value.trim();
+            settings.departments = document.getElementById('cfgDepartments').value.trim();
+            settings.positions = document.getElementById('cfgPositions').value.trim();
+            settings.startTime = document.getElementById('cfgStartTime').value;
+            settings.endTime = document.getElementById('cfgEndTime').value;
+            settings.graceMinutes = Number(document.getElementById('cfgGraceMinutes').value) || 0;
+            settings.latePenalty = Number(document.getElementById('cfgLatePenalty').value) || 0;
+            settings.overtimeRate = Number(document.getElementById('cfgOvertimeRate').value) || 0;
+            settings.overtimeMin = Number(document.getElementById('cfgOvertimeMin').value) || 30;
+            settings.shifts = document.getElementById('cfgShifts').value.trim();
+            settings.annualLeave = Number(document.getElementById('cfgAnnualLeave').value) || 12;
+            settings.payrollCutoff = Number(document.getElementById('cfgPayrollCutoff').value) || 25;
+            settings.dailyAllowance = Number(document.getElementById('cfgDailyAllowance').value) || 0;
+            settings.kpiBonus = Number(document.getElementById('cfgKpiBonus').value) || 0;
+            settings.deductions = document.getElementById('cfgDeductions').value.trim();
+            settings.gasUrl = document.getElementById('cfgGasUrl').value.trim();
+
+            localStorage.setItem('hris_settings', JSON.stringify(settings));
+            applyBrandingUI();
+            populateDropdowns();
+            showToast('Semua pengaturan berhasil disimpan!', 'success');
+        }
+
+        // --- 11. MODAL SKRIP GAS ---
+        function openGasModal() {
+            document.getElementById('gasModal').classList.remove('hidden');
+        }
+
+        function closeGasModal() {
+            document.getElementById('gasModal').classList.add('hidden');
+        }
+
+        function copyGasCode() {
+            const ta = document.getElementById('gasCodeTextarea');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Kode Google Apps Script disalin ke clipboard!', 'success');
+        }
+    </script>
+</body>
+</html>

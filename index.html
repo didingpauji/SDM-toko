@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HRIS & Presensi Toko Terpadu</title>
+    <title>HRIS & Presensi Toko Terpadu - Arasseo</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -106,6 +106,7 @@
         .text-indigo-600 { color: #4f46e5; }
         .text-indigo-700 { color: #4338ca; }
         .text-indigo-950 { color: #1e1b4b; }
+        .text-emerald-300 { color: #6ee7b7; }
         .text-emerald-600 { color: #059669; }
         .text-emerald-700 { color: #047857; }
         .text-amber-700 { color: #b45309; }
@@ -348,7 +349,7 @@
                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">5 Tab Siap Pakai</span>
                 </div>
                 <p class="text-[11px] text-slate-600 leading-relaxed">
-                    Belum punya file Spreadsheet-nya? Unduh template 5 tab di bawah ini, lalu unggah ke Google Drive & buka sebagai Google Sheets.
+                    Belum punya file Spreadsheet-nya? Unduh template 5 tab di bawah ini, lalu unggah ke Google Drive &amp; buka sebagai Google Sheets.
                 </p>
                 <div class="flex gap-2">
                     <button type="button" onclick="downloadSpreadsheetTemplate()" class="flex-1 py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
@@ -387,7 +388,7 @@
                     </button>
                 </div>
                 <p id="loginSyncHint" class="text-[11px] text-slate-500 text-center">
-                    Klik tombol hijau di atas untuk memuat data akun & cabang dari Spreadsheet sebelum masuk.
+                    Klik tombol hijau di atas untuk memuat data akun &amp; cabang dari Spreadsheet sebelum masuk.
                 </p>
             </div>
 
@@ -446,7 +447,7 @@
                         <input type="text" id="regAdminPin" required placeholder="PIN / Password" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
                     </div>
                     <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow">
-                        Simpan Akun Admin & Sinkron ke Sheets
+                        Simpan Akun Admin &amp; Sinkron ke Sheets
                     </button>
                 </form>
             </div>
@@ -586,8 +587,8 @@
                                     <th class="py-3 px-4">Waktu</th>
                                     <th class="py-3 px-4">Karyawan</th>
                                     <th class="py-3 px-4">Jenis</th>
-                                    <th class="py-3 px-4">Cabang & Jarak</th>
-                                    <th class="py-3 px-4">Status & Durasi</th>
+                                    <th class="py-3 px-4">Cabang &amp; Jarak</th>
+                                    <th class="py-3 px-4">Status &amp; Durasi</th>
                                     <th class="py-3 px-4">Foto</th>
                                 </tr>
                             </thead>
@@ -605,7 +606,7 @@
                         <div class="flex items-center justify-between">
                             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                                 <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
-                                <span>Verifikasi Lokasi & Jadwal Shift</span>
+                                <span>Verifikasi Lokasi &amp; Jadwal Shift</span>
                             </h3>
                             <button type="button" onclick="refreshGPSLocation()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition flex items-center gap-1">
                                 <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
@@ -694,7 +695,7 @@
                     <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">Kalender Jadwal Buka/Libur Toko & Tanggal Merah</h3>
+                                <h3 class="text-base font-bold text-slate-900">Kalender Jadwal Buka/Libur Toko &amp; Tanggal Merah</h3>
                                 <p id="calendarHelperText" class="text-xs text-slate-500">Admin dapat mengklik tanggal untuk mengatur jadwal buka/libur cabang</p>
                             </div>
                             <div class="flex items-center gap-2">
@@ -752,7 +753,7 @@
                 <!-- Daftar Riwayat & Persetujuan Cuti -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100">
-                        <h3 class="text-sm font-bold text-slate-900">Daftar Pengajuan Cuti & Libur</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Daftar Pengajuan Cuti &amp; Libur</h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -821,18 +822,18 @@
                 <!-- Tabel Daftar Akun Karyawan -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-slate-900">Daftar Akun Karyawan & Akses</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Daftar Akun Karyawan &amp; Akses</h3>
                         <span class="text-xs text-slate-500">Klik <strong>Edit</strong> untuk mengubah data atau <strong>Reset Sesi</strong> jika akun terkunci di perangkat lama</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase border-b border-slate-200">
-                                    <th class="py-3 px-4">Karyawan & Akun</th>
-                                    <th class="py-3 px-4">Departemen & Posisi</th>
-                                    <th class="py-3 px-4">Cabang & Pola Shift</th>
+                                    <th class="py-3 px-4">Karyawan &amp; Akun</th>
+                                    <th class="py-3 px-4">Departemen &amp; Posisi</th>
+                                    <th class="py-3 px-4">Cabang &amp; Pola Shift</th>
                                     <th class="py-3 px-4">Gaji Pokok</th>
-                                    <th class="py-3 px-4">Status Perangkat & Aksi</th>
+                                    <th class="py-3 px-4">Status Perangkat &amp; Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="employeeTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -858,9 +859,9 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                                 <i data-lucide="messages-square" class="w-4 h-4 text-indigo-600"></i>
-                                <span>Ruang Diskusi, Informasi & Pengumuman Arasseo</span>
+                                <span>Ruang Diskusi, Informasi &amp; Pengumuman Arasseo</span>
                             </h3>
-                            <p class="text-[11px] text-slate-500">Terbuka untuk seluruh akun Admin & Karyawan</p>
+                            <p class="text-[11px] text-slate-500">Terbuka untuk seluruh akun Admin &amp; Karyawan</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <select id="chatFilterCategory" onchange="renderChatMessages()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white font-semibold">
@@ -898,7 +899,7 @@
             <section id="tab-kpi" class="tab-section hidden space-y-6">
                 <!-- Form Tambah Target KPI Karyawan -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 class="text-base font-bold text-slate-900">Tetapkan Target Tugas & KPI Karyawan</h3>
+                    <h3 class="text-base font-bold text-slate-900">Tetapkan Target Tugas &amp; KPI Karyawan</h3>
                     <form onsubmit="addKpiTarget(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Karyawan</label>
@@ -909,7 +910,7 @@
                             <select id="kpiCategorySelect" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white">
                                 <option value="Target Penjualan">Target Penjualan</option>
                                 <option value="Proyek / Tugas Toko">Proyek / Tugas Toko</option>
-                                <option value="Kehadiran & Disiplin">Kehadiran & Disiplin</option>
+                                <option value="Kehadiran & Disiplin">Kehadiran &amp; Disiplin</option>
                             </select>
                         </div>
                         <div class="sm:col-span-2">
@@ -922,7 +923,7 @@
                         </div>
                         <div class="sm:col-span-2 lg:col-span-5 flex justify-end">
                             <button type="submit" class="py-2.5 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow transition">
-                                + Simpan Target & Nilai KPI
+                                + Simpan Target &amp; Nilai KPI
                             </button>
                         </div>
                     </form>
@@ -931,7 +932,7 @@
                 <!-- Daftar Penilaian KPI -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100">
-                        <h3 class="text-sm font-bold text-slate-900">Evaluasi & Capaian Target KPI</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Evaluasi &amp; Capaian Target KPI</h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -955,7 +956,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Rekap Penggajian & Slip Gaji Otomatis</h3>
+                            <h3 class="text-base font-bold text-slate-900">Rekap Penggajian &amp; Slip Gaji Otomatis</h3>
                             <p class="text-xs text-slate-500">Perhitungan otomatis gaji pokok, komponen penghasilan, lembur, dan potongan keterlambatan/kurang jam</p>
                         </div>
                         <span id="payrollCutoffBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Tutup Buku: Tanggal 25</span>
@@ -966,7 +967,7 @@
                                 <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase border-b border-slate-200">
                                     <th class="py-3 px-4">Karyawan</th>
                                     <th class="py-3 px-4">Gaji Pokok</th>
-                                    <th class="py-3 px-4">Tunjangan & Lembur</th>
+                                    <th class="py-3 px-4">Tunjangan &amp; Lembur</th>
                                     <th class="py-3 px-4">Potongan</th>
                                     <th class="py-3 px-4">Total Gaji Bersih</th>
                                     <th class="py-3 px-4">Slip Gaji</th>
@@ -983,7 +984,7 @@
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Pusat Pengaturan Toko & SDM (12 Modul)</h3>
+                            <h3 class="text-base font-bold text-slate-900">Pusat Pengaturan Toko &amp; SDM (12 Modul)</h3>
                             <p class="text-xs text-slate-500">Sesuaikan profil toko, departemen, jabatan, jadwal kerja fleksibel 8j/12j, cabang GPS, dan komponen gaji.</p>
                         </div>
                         <button type="button" onclick="saveAllSettings()" class="py-2.5 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow flex items-center gap-2 transition">
@@ -997,15 +998,15 @@
                         <button type="button" onclick="switchSettingSubTab('profil', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">1. Profil Toko</button>
                         <button type="button" onclick="switchSettingSubTab('departemen', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">2. Departemen</button>
                         <button type="button" onclick="switchSettingSubTab('posisi', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">3. Posisi/Jabatan</button>
-                        <button type="button" onclick="switchSettingSubTab('jam_kerja', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">4. Jam Kerja & Shift</button>
-                        <button type="button" onclick="switchSettingSubTab('lokasi', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">5. Lokasi & Cabang</button>
+                        <button type="button" onclick="switchSettingSubTab('jam_kerja', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">4. Jam Kerja &amp; Shift</button>
+                        <button type="button" onclick="switchSettingSubTab('lokasi', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">5. Lokasi &amp; Cabang</button>
                         <button type="button" onclick="switchSettingSubTab('telat', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">6. Toleransi Telat</button>
                         <button type="button" onclick="switchSettingSubTab('lembur', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">7. Lembur</button>
                         <button type="button" onclick="switchSettingSubTab('cuti', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">8. Aturan Cuti</button>
                         <button type="button" onclick="switchSettingSubTab('tutup_gaji', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">9. Tutup Gaji</button>
                         <button type="button" onclick="switchSettingSubTab('penghasilan', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">10. Penghasilan</button>
                         <button type="button" onclick="switchSettingSubTab('potongan', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">11. Potongan</button>
-                        <button type="button" onclick="switchSettingSubTab('sheets', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">12. Tentang & Sheets</button>
+                        <button type="button" onclick="switchSettingSubTab('sheets', this)" class="set-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">12. Tentang &amp; Sheets</button>
                     </div>
 
                     <!-- 1. Profil Toko -->
@@ -1080,7 +1081,7 @@
                         <!-- Jadwal Harian Senin - Minggu -->
                         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                             <div>
-                                <h4 class="text-xs font-bold text-slate-800">Jadwal Operasional & Target Jam Kerja Harian (Senin – Minggu)</h4>
+                                <h4 class="text-xs font-bold text-slate-800">Jadwal Operasional &amp; Target Jam Kerja Harian (Senin – Minggu)</h4>
                                 <p class="text-[11px] text-slate-500">Atur jam buka, jam tutup, dan target durasi jam kerja untuk masing-masing hari.</p>
                             </div>
                             <div id="dailyHoursContainer" class="space-y-2"></div>
@@ -1089,7 +1090,7 @@
                         <!-- Daftar Pilihan Shift -->
                         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                             <div>
-                                <h4 class="text-xs font-bold text-slate-800">Daftar Pilihan Shift (Tersinkron ke Akun & Presensi Karyawan)</h4>
+                                <h4 class="text-xs font-bold text-slate-800">Daftar Pilihan Shift (Tersinkron ke Akun &amp; Presensi Karyawan)</h4>
                                 <p class="text-[11px] text-slate-500">Pilih <strong>Shift Fleksibel</strong> pada karyawan yang jadwal pagi/sorenya bebas, atau tambahkan shift tetap.</p>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -1108,9 +1109,9 @@
                             <h4 class="text-xs font-bold text-slate-800">Tambah Cabang / Titik GPS Baru</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                                 <input type="text" id="newBranchName" placeholder="Nama Cabang" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
-                                <input type="text" id="newBranchLat" placeholder="Latitude (-6.200000)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
-                                <input type="text" id="newBranchLng" placeholder="Longitude (106.816666)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
-                                <input type="number" id="newBranchRadius" value="50" placeholder="Radius (meter)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="text" id="newBranchLat" placeholder="Latitude (-4.827500)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="text" id="newBranchLng" placeholder="Longitude (104.882500)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                                <input type="number" id="newBranchRadius" value="100" placeholder="Radius (meter)" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="grabCurrentGpsForNewBranch()" class="py-2 px-3 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
@@ -1203,7 +1204,7 @@
                             <input type="url" id="cfgGasUrl" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200">
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="openGasModal()" class="py-2.5 px-4 bg-slate-800 text-white text-xs font-bold rounded-xl">Lihat & Salin Kode Apps Script</button>
+                            <button type="button" onclick="openGasModal()" class="py-2.5 px-4 bg-slate-800 text-white text-xs font-bold rounded-xl">Lihat &amp; Salin Kode Apps Script</button>
                             <button type="button" onclick="copyShareableSyncLink()" class="py-2.5 px-4 bg-emerald-600 text-white text-xs font-bold rounded-xl">Salin Link Login Karyawan</button>
                         </div>
                     </div>
@@ -1285,7 +1286,7 @@
     <div id="editBranchModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl fade-in">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Edit Cabang & Titik GPS</h3>
+                <h3 class="text-base font-bold text-slate-900">Edit Cabang &amp; Titik GPS</h3>
                 <button type="button" onclick="closeEditBranchModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form onsubmit="saveEditedBranch(event)" class="space-y-3">
@@ -1322,7 +1323,7 @@
             <div id="payslipPrintArea" class="space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                     <div>
-                        <h3 id="slipStoreName" class="text-base font-extrabold text-slate-900">Nama Toko</h3>
+                        <h3 id="slipStoreName" class="text-base font-extrabold text-slate-900">Arasseo</h3>
                         <p class="text-[11px] text-slate-500">SLIP GAJI ELEKTRONIK KARYAWAN</p>
                     </div>
                     <span id="slipPeriodBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Periode</span>
@@ -1340,7 +1341,7 @@
     <div id="gasModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl fade-in max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Kode Google Apps Script (5 Tab Sinkron)</h3>
+                <h3 class="text-base font-bold text-slate-900">Kode Google Apps Script (5 Tab Sinkron &amp; Anti-Duplikat Sheet)</h3>
                 <button type="button" onclick="document.getElementById('gasModal').classList.add('hidden')" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <p class="text-xs text-slate-600">Salin seluruh kode di bawah ini ke menu <strong>Ekstensi &gt; Apps Script</strong> di Google Sheets Anda, lalu klik <strong>Terapkan &gt; Deployment Baru &gt; Web App (Anyone)</strong>.</p>
@@ -1353,6 +1354,132 @@
 
     <!-- ==================== SCRIPT LOGIKA APLIKASI ==================== -->
     <script>
+        // --- KODE GOOGLE APPS SCRIPT SIAP SALIN ---
+        const GAS_SOURCE_CODE = `function getOrCreateSheet(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length > 0) {
+      sheet.appendRow(headers);
+    }
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var empSheet = getOrCreateSheet(ss, "Akun_Karyawan", ["ID Akun","Username","PIN / Password","Nama Lengkap","Role","Jabatan","Cabang","Gaji Pokok","Status","Shift","Departemen"]);
+  var logSheet = getOrCreateSheet(ss, "Log_Absensi", ["ID Log","Tanggal","Waktu","ID Karyawan","Nama Karyawan","Jenis","Cabang","Jarak (m)","Status","Telat (m)","Lembur (m)","Shift"]);
+  var cfgSheet = getOrCreateSheet(ss, "Pengaturan_Toko", ["Kunci","Nilai"]);
+
+  var empRows = empSheet.getDataRange().getValues();
+  var employees = [];
+  for (var i = 1; i < empRows.length; i++) {
+    if (!empRows[i][0]) continue;
+    employees.push({
+      id: String(empRows[i][0]),
+      username: String(empRows[i][1]),
+      pin: String(empRows[i][2]),
+      name: String(empRows[i][3]),
+      role: String(empRows[i][4]).toLowerCase() === "admin" ? "admin" : "staff",
+      position: String(empRows[i][5] || "Kasir & Pramuniaga"),
+      branch: String(empRows[i][6] || "Arasseo Kotabumi"),
+      baseSalary: Number(empRows[i][7]) || 0,
+      status: String(empRows[i][8] || "Aktif"),
+      shift: String(empRows[i][9] || "Shift Fleksibel"),
+      department: String(empRows[i][10] || "Operasional Toko")
+    });
+  }
+
+  var logRows = logSheet.getDataRange().getValues();
+  var logs = [];
+  for (var j = 1; j < logRows.length; j++) {
+    if (!logRows[j][0]) continue;
+    logs.push({
+      id: String(logRows[j][0]),
+      date: String(logRows[j][1]),
+      time: String(logRows[j][2]),
+      empId: String(logRows[j][3]),
+      empName: String(logRows[j][4]),
+      type: String(logRows[j][5]),
+      branch: String(logRows[j][6]),
+      distance: Number(logRows[j][7]) || 0,
+      status: String(logRows[j][8]),
+      lateMinutes: Number(logRows[j][9]) || 0,
+      overtimeMinutes: Number(logRows[j][10]) || 0,
+      shift: String(logRows[j][11] || "")
+    });
+  }
+
+  var cfgRows = cfgSheet.getDataRange().getValues();
+  var settingsObj = null;
+  for (var k = 1; k < cfgRows.length; k++) {
+    if (cfgRows[k][0] === "APP_SETTINGS_JSON" && cfgRows[k][1]) {
+      try { settingsObj = JSON.parse(cfgRows[k][1]); } catch (err) {}
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "ok",
+    employees: employees,
+    logs: logs.reverse(),
+    settings: settingsObj
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = {};
+  try {
+    payload = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (payload.action === "register_employee" && payload.employee) {
+    var empSheet = getOrCreateSheet(ss, "Akun_Karyawan", ["ID Akun","Username","PIN / Password","Nama Lengkap","Role","Jabatan","Cabang","Gaji Pokok","Status","Shift","Departemen"]);
+    var emp = payload.employee;
+    empSheet.appendRow([emp.id, emp.username, emp.pin, emp.name, emp.role === "admin" ? "Admin" : "Staff", emp.position, emp.branch, emp.baseSalary, emp.status || "Aktif", emp.shift || "Shift Fleksibel", emp.department || "Operasional Toko"]);
+  }
+
+  if (payload.action === "update_employee" && payload.employee) {
+    var empSheet = getOrCreateSheet(ss, "Akun_Karyawan", ["ID Akun","Username","PIN / Password","Nama Lengkap","Role","Jabatan","Cabang","Gaji Pokok","Status","Shift","Departemen"]);
+    var emp = payload.employee;
+    var rows = empSheet.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(emp.id)) {
+        empSheet.getRange(i + 1, 1, 1, 11).setValues([[emp.id, emp.username, emp.pin, emp.name, emp.role === "admin" ? "Admin" : "Staff", emp.position, emp.branch, emp.baseSalary, emp.status || "Aktif", emp.shift || "Shift Fleksibel", emp.department || "Operasional Toko"]]);
+        break;
+      }
+    }
+  }
+
+  if (payload.action === "add_attendance" && payload.log) {
+    var logSheet = getOrCreateSheet(ss, "Log_Absensi", ["ID Log","Tanggal","Waktu","ID Karyawan","Nama Karyawan","Jenis","Cabang","Jarak (m)","Status","Telat (m)","Lembur (m)","Shift"]);
+    var l = payload.log;
+    logSheet.appendRow([l.id, l.date, l.time, l.empId, l.empName, l.type, l.branch, l.distance, l.status, l.lateMinutes || 0, l.overtimeMinutes || 0, l.shift || ""]);
+  }
+
+  if (payload.action === "sync_settings" && payload.settings) {
+    var cfgSheet = getOrCreateSheet(ss, "Pengaturan_Toko", ["Kunci","Nilai"]);
+    var rows = cfgSheet.getDataRange().getValues();
+    var found = false;
+    var jsonStr = JSON.stringify(payload.settings);
+    for (var j = 1; j < rows.length; j++) {
+      if (rows[j][0] === "APP_SETTINGS_JSON") {
+        cfgSheet.getRange(j + 1, 2).setValue(jsonStr);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      cfgSheet.appendRow(["APP_SETTINGS_JSON", jsonStr]);
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
         // --- IDENTITAS PERANGKAT UNIK (ANTI LOGIN 2 PERANGKAT) ---
         function getOrCreateDeviceId() {
             let devId = localStorage.getItem('hris_device_id');
@@ -1422,7 +1549,7 @@
                 { id: 'DED-1', name: 'Iuran BPJS', amount: 50000 }
             ],
             closedDates: {},
-            activeSessions: {}, // { userId: { deviceId, deviceInfo, loginTime } }
+            activeSessions: {},
             chatMessages: [
                 {
                     id: 'MSG-INIT',
@@ -1463,7 +1590,7 @@
         let trendChartInstance = null;
         let statusChartInstance = null;
 
-        // Pastikan migrasi properti baru selalu tersedia
+        // Migrasi properti baru
         if (!Array.isArray(settings.shiftSchedules) || settings.shiftSchedules.length === 0) {
             settings.shiftSchedules = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.shiftSchedules));
         } else if (!settings.shiftSchedules.some(s => s.isFlexible || s.name === 'Shift Fleksibel')) {
@@ -1482,6 +1609,9 @@
         }
 
         window.onload = function () {
+            const gasTa = document.getElementById('gasCodeTextarea');
+            if (gasTa) gasTa.value = GAS_SOURCE_CODE;
+
             const params = new URLSearchParams(window.location.search);
             const urlGas = params.get('gas');
             const urlRole = params.get('role');
@@ -1524,7 +1654,7 @@
             el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold pointer-events-auto fade-in`;
             el.textContent = msg;
             container.appendChild(el);
-            setTimeout(() => el.remove(), 4000);
+            setTimeout(() => el.remove(), 4500);
         }
 
         function startLiveClock() {
@@ -1562,7 +1692,7 @@
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
  <Worksheet ss:Name="Akun_Karyawan"><Table>
   <Row><Cell><Data ss:Type="String">ID Akun</Data></Cell><Cell><Data ss:Type="String">Username</Data></Cell><Cell><Data ss:Type="String">PIN / Password</Data></Cell><Cell><Data ss:Type="String">Nama Lengkap</Data></Cell><Cell><Data ss:Type="String">Role</Data></Cell><Cell><Data ss:Type="String">Jabatan</Data></Cell><Cell><Data ss:Type="String">Cabang</Data></Cell><Cell><Data ss:Type="String">Gaji Pokok</Data></Cell><Cell><Data ss:Type="String">Status</Data></Cell><Cell><Data ss:Type="String">Shift</Data></Cell><Cell><Data ss:Type="String">Departemen</Data></Cell></Row>
-  <Row><Cell><Data ss:Type="String">ACC-001</Data></Cell><Cell><Data ss:Type="String">admin</Data></Cell><Cell><Data ss:Type="String">1234</Data></Cell><Cell><Data ss:Type="String">Pemilik / Admin Toko</Data></Cell><Cell><Data ss:Type="String">Admin</Data></Cell><Cell><Data ss:Type="String">Store Manager</Data></Cell><Cell><Data ss:Type="String">Cabang Pusat</Data></Cell><Cell><Data ss:Type="Number">5000000</Data></Cell><Cell><Data ss:Type="String">Aktif</Data></Cell><Cell><Data ss:Type="String">Shift Fleksibel</Data></Cell><Cell><Data ss:Type="String">Operasional Toko</Data></Cell></Row>
+  <Row><Cell><Data ss:Type="String">ACC-001</Data></Cell><Cell><Data ss:Type="String">admin</Data></Cell><Cell><Data ss:Type="String">1234</Data></Cell><Cell><Data ss:Type="String">Pemilik / Admin Toko</Data></Cell><Cell><Data ss:Type="String">Admin</Data></Cell><Cell><Data ss:Type="String">Store Manager</Data></Cell><Cell><Data ss:Type="String">Arasseo Kotabumi</Data></Cell><Cell><Data ss:Type="Number">5000000</Data></Cell><Cell><Data ss:Type="String">Aktif</Data></Cell><Cell><Data ss:Type="String">Shift Fleksibel</Data></Cell><Cell><Data ss:Type="String">Operasional Toko</Data></Cell></Row>
  </Table></Worksheet>
  <Worksheet ss:Name="Log_Absensi"><Table>
   <Row><Cell><Data ss:Type="String">ID Log</Data></Cell><Cell><Data ss:Type="String">Tanggal</Data></Cell><Cell><Data ss:Type="String">Waktu</Data></Cell><Cell><Data ss:Type="String">ID Karyawan</Data></Cell><Cell><Data ss:Type="String">Nama Karyawan</Data></Cell><Cell><Data ss:Type="String">Jenis</Data></Cell><Cell><Data ss:Type="String">Cabang</Data></Cell><Cell><Data ss:Type="String">Jarak (m)</Data></Cell><Cell><Data ss:Type="String">Status</Data></Cell><Cell><Data ss:Type="String">Telat (m)</Data></Cell><Cell><Data ss:Type="String">Lembur (m)</Data></Cell><Cell><Data ss:Type="String">Shift</Data></Cell></Row>
@@ -1580,12 +1710,14 @@
             const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'Template_HRIS_Presensi_Toko_5Tab.xls';
+            a.download = 'Template_HRIS_Arasseo_5Tab.xls';
             a.click();
             showToast('Template Excel 5 tab berhasil diunduh!', 'success');
         }
 
         function openGasModal() {
+            const gasTa = document.getElementById('gasCodeTextarea');
+            if (gasTa) gasTa.value = GAS_SOURCE_CODE;
             document.getElementById('gasModal').classList.remove('hidden');
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -1614,23 +1746,42 @@
             showToast('Link Login Auto-Connect Karyawan berhasil disalin!', 'success');
         }
 
-        // --- SINKRONISASI SPREADSHEET ---
+        // --- SINKRONISASI SPREADSHEET (FETCH AMAN & DETEKSI ERROR URL) ---
+        async function fetchGasData(urlVal) {
+            const sep = urlVal.includes('?') ? '&' : '?';
+            const res = await fetch(`${urlVal}${sep}t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (parseErr) {
+                throw new Error('Respon bukan JSON. Pastikan Deployment Web App diatur ke: Execute as "Me" dan Who has access "Anyone".');
+            }
+        }
+
         async function syncFromSheetsAtLogin(manualClick) {
             const urlVal = document.getElementById('loginGasUrl').value.trim();
             if (!urlVal) {
                 if (manualClick) showToast('Masukkan URL Web App Apps Script (/exec) terlebih dahulu.', 'warning');
                 return;
             }
+            if (!urlVal.startsWith('https://script.google.com/macros/s/') || !urlVal.includes('/exec')) {
+                if (manualClick) showToast('Format URL salah! URL harus berawalan https://script.google.com/macros/s/... dan berakhiran /exec', 'error');
+                return;
+            }
+
             settings.gasUrl = urlVal;
             localStorage.setItem('hris_settings', JSON.stringify(settings));
 
             const badge = document.getElementById('loginSyncBadge');
+            const hint = document.getElementById('loginSyncHint');
             badge.textContent = 'Menyinkronkan...';
             badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
 
             try {
-                const res = await fetch(urlVal);
-                const data = await res.json();
+                const data = await fetchGasData(urlVal);
                 if (data && data.status === 'ok') {
                     isSheetSynced = true;
                     if (Array.isArray(data.employees)) {
@@ -1649,6 +1800,7 @@
 
                     badge.textContent = '✓ Sinkron Sukses';
                     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                    if (hint) hint.textContent = `Terhubung! Ditemukan ${employees.length} akun karyawan di Google Sheets.`;
                     document.getElementById('loginRoleSection').classList.remove('hidden');
 
                     const params = new URLSearchParams(window.location.search);
@@ -1659,13 +1811,15 @@
                         document.getElementById('registerAdminPrompt').classList.add('hidden');
                     }
                     if (manualClick) showToast(`Sinkron berhasil! (${employees.length} akun dimuat)`, 'success');
+                } else {
+                    throw new Error('Format balasan Google Sheets tidak sesuai.');
                 }
             } catch (err) {
                 badge.textContent = 'Gagal Sinkron';
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-                // Tetap izinkan masuk menggunakan cache lokal jika offline
+                if (hint) hint.textContent = err.message || 'Gagal terhubung ke Google Sheets. Periksa Deployment Web App (Anyone).';
                 document.getElementById('loginRoleSection').classList.remove('hidden');
-                if (manualClick) showToast('Gagal terhubung ke URL Apps Script. Pastikan deployment disetel ke Anyone.', 'error');
+                if (manualClick) showToast(err.message || 'Gagal terhubung ke URL Apps Script. Pastikan deployment disetel ke Anyone.', 'error');
             }
         }
 
@@ -1731,11 +1885,9 @@
             btnSubmit.disabled = true;
             btnSubmit.textContent = 'Memeriksa Sesi Perangkat...';
 
-            // Segarkan sesi terbaru dari Google Sheets agar tidak bisa login di 2 perangkat bersamaan
             if (settings.gasUrl) {
                 try {
-                    const res = await fetch(settings.gasUrl);
-                    const data = await res.json();
+                    const data = await fetchGasData(settings.gasUrl);
                     if (data && data.status === 'ok') {
                         if (Array.isArray(data.employees)) {
                             employees = data.employees;
@@ -1776,7 +1928,6 @@
                 return;
             }
 
-            // Kunci sesi untuk perangkat ini
             const shortAgent = navigator.userAgent.includes('Mobile') ? 'HP / Mobile' : 'Komputer / Desktop';
             settings.activeSessions[matched.id] = {
                 deviceId: CURRENT_DEVICE_ID,
@@ -1885,7 +2036,9 @@
             try {
                 await fetch(settings.gasUrl, {
                     method: 'POST',
-                    body: JSON.stringify(payload)
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload),
+                    redirect: 'follow'
                 });
             } catch (e) {
                 console.warn('Background sync warning:', e);
@@ -1898,8 +2051,7 @@
                 return;
             }
             try {
-                const res = await fetch(settings.gasUrl);
-                const data = await res.json();
+                const data = await fetchGasData(settings.gasUrl);
                 if (data && data.status === 'ok') {
                     if (Array.isArray(data.employees)) {
                         employees = data.employees;
@@ -1918,7 +2070,7 @@
                     if (!silent) showToast('Data berhasil disinkronkan dengan Google Sheets!', 'success');
                 }
             } catch (err) {
-                if (!silent) showToast('Gagal menyinkronkan ke Google Sheets.', 'error');
+                if (!silent) showToast(err.message || 'Gagal menyinkronkan ke Google Sheets.', 'error');
             }
         }
 
@@ -2079,7 +2231,6 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-            // Watermark waktu & nama
             const nowStr = new Date().toLocaleString('id-ID');
             ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
             ctx.fillRect(0, canvas.height - 44, canvas.width, 44);
@@ -2113,7 +2264,6 @@
             const timeStr = now.toTimeString().slice(0, 5);
             const type = selectedAttendanceType;
 
-            // Batasi maksimal 1x Masuk dan 1x Pulang per hari
             const alreadyDone = attendanceLogs.some(l => l.empId === currentUser.id && l.date === dateStr && l.type === type);
             if (alreadyDone) {
                 showToast(`Anda sudah melakukan Presensi ${type} hari ini.`, 'warning');
@@ -2345,7 +2495,7 @@
                 document.getElementById('leaveQuotaBadge').textContent = `Cuti: ${settings.leaveQuota || 12} Hari • Libur Minggu: ${settings.sundayOffQuota || 2}x/Bln`;
             }
 
-            const branch = document.getElementById('calendarBranchFilter')?.value || settings.branches[0]?.name || 'Cabang Pusat';
+            const branch = document.getElementById('calendarBranchFilter')?.value || settings.branches[0]?.name || 'Arasseo Kotabumi';
             const firstDay = new Date(year, month, 1).getDay();
             const totalDays = new Date(year, month + 1, 0).getDate();
 
@@ -2813,8 +2963,8 @@
         }
 
         async function saveAllSettings() {
-            settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'Toko Serba Ada';
-            settings.storeLogo = document.getElementById('cfgStoreLogo').value.trim() || 'TOKO';
+            settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'Arasseo';
+            settings.storeLogo = document.getElementById('cfgStoreLogo').value.trim() || 'Pilihan bijak belanja cerdas';
             settings.storeAddress = document.getElementById('cfgStoreAddress').value.trim();
             settings.flexWeekdayHours = Number(document.getElementById('cfgFlexWeekdayHours').value) || 8;
             settings.flexSundayHours = Number(document.getElementById('cfgFlexSundayHours').value) || 12;
@@ -2837,7 +2987,6 @@
             await pushSettingsToSheets(false);
         }
 
-        // Preset Pola 8 Jam Senin-Sabtu & 12 Jam Minggu
         function applyPreset8Jam12Jam() {
             settings.flexWeekdayHours = 8;
             settings.flexSundayHours = 12;
@@ -2942,7 +3091,6 @@
             }).join('');
         }
 
-        // Departemen & Jabatan CRUD
         function addDepartmentItem() {
             const val = document.getElementById('newDeptInput').value.trim();
             if (!val) return;
@@ -3008,7 +3156,6 @@
             `).join('');
         }
 
-        // Cabang & GPS CRUD
         function grabCurrentGpsForNewBranch() {
             if (!navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition(pos => {
@@ -3022,7 +3169,7 @@
             const name = document.getElementById('newBranchName').value.trim();
             const lat = parseFloat(document.getElementById('newBranchLat').value);
             const lng = parseFloat(document.getElementById('newBranchLng').value);
-            const radius = parseInt(document.getElementById('newBranchRadius').value) || 50;
+            const radius = parseInt(document.getElementById('newBranchRadius').value) || 100;
             if (!name || isNaN(lat) || isNaN(lng)) {
                 showToast('Lengkapi nama cabang, latitude, dan longitude.', 'warning');
                 return;
@@ -3059,7 +3206,7 @@
             document.getElementById('editBranchName').value = b.name;
             document.getElementById('editBranchLat').value = b.lat;
             document.getElementById('editBranchLng').value = b.lng;
-            document.getElementById('editBranchRadius').value = b.radius || 50;
+            document.getElementById('editBranchRadius').value = b.radius || 100;
             document.getElementById('editBranchModal').classList.remove('hidden');
         }
 
@@ -3076,7 +3223,7 @@
             b.name = document.getElementById('editBranchName').value.trim();
             b.lat = parseFloat(document.getElementById('editBranchLat').value);
             b.lng = parseFloat(document.getElementById('editBranchLng').value);
-            b.radius = parseInt(document.getElementById('editBranchRadius').value) || 50;
+            b.radius = parseInt(document.getElementById('editBranchRadius').value) || 100;
 
             if (oldName !== b.name) {
                 employees.forEach(emp => { if (emp.branch === oldName) emp.branch = b.name; });
@@ -3089,7 +3236,6 @@
             pushSettingsToSheets(false);
         }
 
-        // Komponen Penghasilan & Potongan CRUD
         function addPayrollComponent(kind) {
             if (kind === 'income') {
                 const name = document.getElementById('newIncomeName').value.trim();
